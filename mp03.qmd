@@ -10,7 +10,7 @@ format:
     toc: true
     toc-depth: 3
     theme: cosmo
-    embed-resources: true
+    embed-resources: false
 execute:
   warning: false
   message: false
