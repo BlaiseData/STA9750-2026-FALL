@@ -364,7 +364,7 @@ pluto_df <- load_nyc_pluto()
 ```
 
 ```{r}
-#| label: Data Exploration Preparation 
+#| label: Data Exploration Preparation
 pluto_clean <- pluto_df |>
   mutate(
     bct2020 = str_pad(str_trim(as.character(bct2020)), width = 7, side = "left", pad = "0")
@@ -417,7 +417,7 @@ nyc_tracts_enriched <- nyc_tracts |>
     caribbean_per_res_sqft = if_else(total_res_sqft > 0, caribbean_pop / total_res_sqft, NA_real_)
   )
 
-#  join nta pluto tables
+# join nta pluto tables
 pluto_pts_ready <- pluto_clean |>
   mutate(
     county_code = case_when(
@@ -431,9 +431,16 @@ pluto_pts_ready <- pluto_clean |>
     GEOID = paste0("36", county_code, str_sub(bct2020, 2, 7))
   )
 
+nta_id_col <- intersect(c("nta2020", "NTA2020", "ntacode"), names(joined_tracts_nta))[1]
+if (is.na(nta_id_col)) {
+  nta_id_col <- "nta2020"
+}
+
+nta_name_col <- intersect(c("ntaname", "NTAName", "nta_name"), names(joined_tracts_nta))[1]
+
 tract_nta_lookup <- joined_tracts_nta |>
   sf::st_drop_geometry() |>
-  select(GEOID, all_of(c(nta_id_col, nta_name_col)))
+  select(GEOID, all_of(nta_id_col), any_of(nta_name_col))
 
 pluto_nta_summary <- pluto_pts_ready |>
   inner_join(tract_nta_lookup, by = "GEOID") |>
