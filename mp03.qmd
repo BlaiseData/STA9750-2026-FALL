@@ -477,7 +477,7 @@ Before we get into the specific demographics, it is important for us to look at 
 For example, the NYC census tract with the most office floor area is tract **`r top_office_tract$bct2020`** (`r top_office_tract$NAME.x`), with **`r comma(round(top_office_tract$total_office_sqft))`** square feet of office space (`officearea`). Highlighting a heavily commercial tract like this at the start shows that large parts of the city's built footprint are dedicated to daytime employment and business activity rather than residential living—so when we later map Caribbean-American population counts, shares, and densities across neighborhoods, we know these commercial cores are structurally distinct from the residential communities where people actually live and settle.
 
 ```{r}
-#| label: q2-top-units-table
+#Top Units 
 top_units_nta <- nyc_nta_full |>
   sf::st_drop_geometry() |>
   arrange(desc(nta_res_units)) |>
@@ -508,6 +508,8 @@ top_units_nta |>
 
 Similarly, looking at overall housing supply (shown in the Table above) shows that the neighborhoods with the most residential units, such as Upper East Side–Lenox Hill–Roosevelt Island (60,305 units) and Upper West Side (Central) (57,297 units), are heavily concentrated in Manhattan yet house relatively small Caribbean-American populations (roughly 1,000 to 3,100 residents, or under 5% of their totals). This reinforces that Caribbean-American settlement in New York City is not simply driven by where the largest volume of apartments exists, pointing instead toward distinct neighborhood clustering elsewhere in the outer boroughs.
 ```{r}
+#| echo: true
+#| output: false
 # NTAs with the Tallest Buildings (`numfloors`)
 nyc_nta_full |>
   sf::st_drop_geometry() |>
@@ -534,10 +536,7 @@ nyc_nta_full |>
   ) |>
   fmt_number(columns = c(nta_max_floors, nta_p90_floors), decimals = 1) |>
   fmt_number(columns = nta_total_pop, decimals = 0)
-```
-Finally, looking at building height in Q8 helps round out this structural baseline: the tallest buildings reach `r max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors, na.rm = TRUE)` floors in `r sf::st_drop_geometry(nyc_nta_full)[[nta_name_col]][which.max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors)]`, showing how vertical high-rise construction contrasts with lower-scale housing stock across the city before we focus directly on Caribbean-American population shares, densities, and neighborhood clusters.
 
-```{r}
 # Residents Living in "Primarily Commercial" Tracts
 commercial_tracts <- nyc_tracts_enriched |>
   sf::st_drop_geometry() |>
@@ -545,8 +544,7 @@ commercial_tracts <- nyc_tracts_enriched |>
 
 pop_in_commercial_tracts <- sum(commercial_tracts$total_pop, na.rm = TRUE)
 ```
-
-Roughly **`r comma(pop_in_commercial_tracts)`** New Yorkers live in census tracts where commercial floor area (`comarea`) exceeds residential floor area (`resarea`).
+Finally, looking at building height in Q8 helps round out this structural baseline: the tallest buildings reach `r max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors, na.rm = TRUE)` floors in `r sf::st_drop_geometry(nyc_nta_full)[[nta_name_col]][which.max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors)]`, showing how vertical high-rise construction contrasts with lower-scale housing stock across the city before we focus directly on Caribbean-American population shares, densities, and neighborhood clusters.Roughly **`r comma(pop_in_commercial_tracts)`** New Yorkers live in census tracts where commercial floor area (`comarea`) exceeds residential floor area (`resarea`).
 
 
 ```{r}
@@ -592,6 +590,80 @@ housing_cor_df |>
   theme_minimal(base_size = 12)
 ```
 While population scales positively with residential units ($r = `r round(r_units, 2)`$) and residential square footage ($r = `r round(r_sqft, 2)`$), the spread widens at higher unit counts due to differences in household size and building types.
+
+### Population Density Map
+
+```{r}
+# Interactive Population Density Map + Linked Panels (`ggiraph` + `patchwork`): We pair an interactive NTA population density map with an interactive bar chart of top Caribbean-American NTAs linked via `data_id` in `ggiraph` and composed with `patchwork`.
+nta_plot_df <- nyc_nta_full |>
+  mutate(
+    nta_id_chr = as.character(.data[[nta_id_col]]),
+    nta_label = as.character(.data[[nta_name_col]]),
+    tooltip_txt = paste0(
+      "<b>", nta_label, "</b> (", nta_id_chr, ")<br>",
+      "Total Pop: ", comma(nta_total_pop), "<br>",
+      "Pop. Density: ", comma(round(pop_density_sq_mi)), " /sq mi<br>",
+      "Caribbean-American Pop.: ", comma(nta_caribbean_pop), " (",
+      percent(nta_caribbean_share, accuracy = 0.1), ")"
+    )
+  )
+
+top_carib_ntas <- nta_plot_df |>
+  sf::st_drop_geometry() |>
+  arrange(desc(nta_caribbean_pop)) |>
+  slice_head(n = 10)
+
+gg_map <- ggplot(nta_plot_df) +
+  geom_sf_interactive(
+    aes(
+      fill = pop_density_sq_mi,
+      data_id = nta_id_chr,
+      tooltip = tooltip_txt
+    ),
+    color = "white",
+    linewidth = 0.15
+  ) +
+  scale_fill_viridis_c(
+    option = "magma",
+    trans = "sqrt",
+    labels = comma,
+    name = "Pop. / sq mi"
+  ) +
+  labs(title = "NYC Population Density by NTA") +
+  theme_void(base_size = 11)
+
+gg_bar <- ggplot(
+  top_carib_ntas,
+  aes(
+    x = nta_caribbean_pop,
+    y = reorder(nta_label, nta_caribbean_pop),
+    data_id = nta_id_chr,
+    tooltip = tooltip_txt
+  )
+) +
+  geom_col_interactive(fill = "#1f78b4") +
+  scale_x_continuous(labels = comma) +
+  labs(
+    title = "Top 10 NTAs by Caribbean-American Residents",
+    x = "Caribbean-American Population",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 11)
+
+linked_vis <- (gg_map | gg_bar) + plot_layout(widths = c(1.15, 1))
+
+girafe(
+  ggobj = linked_vis,
+  width_svg = 11,
+  height_svg = 5.5,
+  options = list(
+    opts_hover(css = "fill:#f39c12;stroke:#111111;stroke-width:1.2px;cursor:pointer;"),
+    opts_selection(type = "single", css = "fill:#e74c3c;stroke:#111111;"),
+    opts_tooltip(use_fill = FALSE)
+  )
+)
+```
+
 
 ### Q4: Top 5 Non-NYC Metro Areas by Share of Caribbean-American Population
 
