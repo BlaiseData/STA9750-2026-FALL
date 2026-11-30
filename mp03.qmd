@@ -1,5 +1,5 @@
 ---
-title: ": Where My People At?"
+title: "Where My People At?"
 subtitle: "Mapping Caribbean-American Communities Across U.S. Metro Areas and New York City"
 author: "Bernard Blaise"
 date: today
@@ -806,3 +806,55 @@ pop_in_commercial_tracts <- sum(commercial_tracts$total_pop, na.rm = TRUE)
 ```
 
 Roughly **`r comma(pop_in_commercial_tracts)`** New Yorkers live in census tracts where commercial floor area (`comarea`) exceeds residential floor area (`resarea`).
+
+---
+
+## Welcomed by the New Colossus: Caribbean-American Communities in NYC and Beyond (Task 7)
+
+```{r}
+#| label: atlas-metro-chart
+top_cbsa_map_df <- cbsa_df |>
+  filter(caribbean_pop > 0, total_pop >= 50000) |>
+  arrange(desc(caribbean_pop)) |>
+  slice_head(n = 15) |>
+  mutate(short_name = str_remove(NAME, ", .*"))
+
+ggplot(
+  top_cbsa_map_df,
+  aes(x = caribbean_pop, y = reorder(short_name, caribbean_pop), fill = caribbean_share)
+) +
+  geom_col() +
+  scale_x_continuous(labels = comma) +
+  scale_fill_viridis_c(option = "plasma", labels = percent_format(accuracy = 0.1), name = "Metro Share") +
+  labs(
+    title = "Top 15 U.S. Metro Areas by Caribbean-American Population",
+    subtitle = paste0("ACS ", ACS_YEAR, " 5-Year Estimates"),
+    x = "Estimated Caribbean-American Residents",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#| label: atlas-nyc-map
+ggplot(nta_plot_df) +
+  geom_sf(aes(fill = nta_caribbean_share), color = NA) +
+  scale_fill_viridis_c(
+    option = "cividis",
+    labels = percent_format(accuracy = 0.1),
+    name = "Caribbean Share"
+  ) +
+  labs(
+    title = "Caribbean-American Population Share Across NYC NTAs",
+    subtitle = "Strongest concentrations span central and eastern Brooklyn and parts of Queens"
+  ) +
+  theme_void(base_size = 11)
+```
+
+Spend an afternoon walking along Flatbush Avenue, Nostrand Avenue, or Utica Avenue and you experience one of the liveliest cultural tapestries in North America: bakeries turning out warm *pate*, *beef patties*, and sweet pastries, domino tables and cricket conversation near barbershops, and vibrant neighborhood celebrations rooted in island traditions. Across New York City, **`r comma(ny_carib_total)`** residents report Caribbean ancestry—representing **`r percent(ny_carib_total / us_carib_total, accuracy = 0.1)`** of all **`r comma(us_carib_total)`** Caribbean-Americans nationwide. Within the five boroughs, **`r top_carib_ntas$nta_label[[1]]`** records the largest Caribbean-American population at roughly **`r comma(top_carib_ntas$nta_caribbean_pop[[1]])`** residents, anchored within a broader Brooklyn and Queens corridor where diverse island histories—Jamaican, Haitian, Trinidadian and Tobagonian, Barbadian, Guyanese, and beyond—intersect every day.
+
+Historically, Caribbean migration to New York accelerated in the mid-twentieth century and expanded sharply following the Immigration and Nationality Act of 1965, as families, students, nurses, tradespeople, and small-business owners built dense kinship and civic networks. Rather than clustering in high-rise office corridors, Caribbean-American communities in New York have overwhelmingly rooted themselves in residential neighborhoods made up of multi-family walk-ups, rowhouses, and lively commercial avenues—settings well suited to multi-generational households and local commerce, even as rising housing costs and rent burdens challenge long-term affordability.
+
+Beyond New York, Caribbean-American communities form major anchors across **`r top5_non_nyc_cbsa$NAME[[1]]`**, South Florida, Boston, and other major U.S. metro areas. In **`r top5_non_nyc_cbsa$NAME[[1]]`**, Caribbean-Americans make up **`r percent(top5_non_nyc_cbsa$caribbean_share[[1]], accuracy = 0.01)`** of the metro population (`r comma(top5_non_nyc_cbsa$caribbean_pop[[1]])` residents), while the top five non-NYC metro areas by share together hold **`r comma(top5_other_carib)`** Caribbean-American residents (**`r percent(top5_other_carib / us_carib_total, accuracy = 0.1)`** of the U.S. total). From Brooklyn's bustling avenues to sunnier hubs further south, Caribbean-Americans remain central to how American cities grow, trade, and celebrate community.
+
+---
