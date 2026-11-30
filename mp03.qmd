@@ -1,5 +1,801 @@
 ---
-title: "Mini-Project Placeholder"
+title: ": Where My People At?"
+subtitle: "Mapping Caribbean-American Communities Across U.S. Metro Areas and New York City"
+author: "Bernard Blaise"
+date: today
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+    toc: true
+    toc-depth: 3
+    theme: cosmo
+    embed-resources: true
+execute:
+  warning: false
+  message: false
 ---
 
-This is a placeholder for STA9750 Mini-Project 3. Check back soon for more!
+![Caribbean representation in New York City](title.jpg)
+
+## Introduction
+
+Across the United States, Caribbean-American communities shape neighborhood commerce, civic life, and urban culture—from central and eastern Brooklyn and parts of Queens to hubs across South Florida and the Northeast. Writing for *Welcomed by the New Colossus: An Atlas of American Communities*, this report examines where Caribbean-Americans concentrate across Metropolitan Statistical Areas (CBSAs) nationwide and how population density relates to residential housing stock and building height across New York City.
+
+```{r}
+# Data Acquisition: load-packages and define the constants
+library(tidyverse)
+library(sf)
+library(tidycensus)
+library(httr2)
+library(rvest)
+library(fs)
+library(gt)
+library(scales)
+library(ggiraph)
+library(patchwork)
+
+DATA_DIR <- fs::path("data", "mp03")
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+ACS_YEAR <- 2024
+NYC_COUNTIES <- c("New York", "Kings", "Queens", "Bronx", "Richmond")
+TOTAL_POP_VAR <- "B01003_001"
+
+# Cache the `acs5` variable lookup table locally so we identify Caribbean/West Indian ancestry variables from `B04006` directly from official metadata.
+
+vars_cache <- fs::path(DATA_DIR, paste0("acs5_vars_", ACS_YEAR, ".rds"))
+
+if (!fs::file_exists(vars_cache)) {
+  acs_vars <- load_variables(ACS_YEAR, "acs5", cache = TRUE)
+  saveRDS(acs_vars, vars_cache)
+} else {
+  acs_vars <- readRDS(vars_cache)
+}
+
+# Then select the caribbean variables
+
+caribbean_vars_tbl <- acs_vars |>
+  filter(
+    str_starts(name, "B04006_"),
+    str_detect(
+      str_to_lower(label),
+      "caribbean|west indian|haitian|jamaican|trinidad|tobagonian|barbadian|bahamian|belizean|bermudan|guyana|guyanese|grenadian|vincentian|lucian|dominica|antigua|barbuda|kitts|nevis|cuban|dominican"
+    )
+  ) |>
+  filter(!str_detect(str_to_lower(label), "^total:|arab:|european:|subsaharan africa:|other groups:"))
+
+CARIBBEAN_VARS <- caribbean_vars_tbl |>
+  pull(name) |>
+  unique()
+
+# Data Acquisition: Retrieve CBSA-level total population and Caribbean ancestry estimates for `r ACS_YEAR` ACS-5, caching the raw pull locally.
+cbsa_cache <- fs::path(DATA_DIR, paste0("cbsa_caribbean_", ACS_YEAR, ".rds"))
+
+if (!fs::file_exists(cbsa_cache)) {
+  cbsa_raw <- get_acs(
+    geography = "cbsa",
+    variables = c(
+      total_pop = TOTAL_POP_VAR,
+      set_names(CARIBBEAN_VARS, paste0("carib_", seq_along(CARIBBEAN_VARS)))
+    ),
+    year = ACS_YEAR,
+    survey = "acs5",
+    geometry = FALSE
+  )
+  saveRDS(cbsa_raw, cbsa_cache)
+} else {
+  cbsa_raw <- readRDS(cbsa_cache)
+}
+
+# Some data cleaning for cbsa data
+cbsa_wide <- cbsa_raw |>
+  select(-moe) |>
+  pivot_wider(names_from = variable, values_from = estimate)
+
+carib_cols_cbsa <- intersect(paste0("carib_", seq_along(CARIBBEAN_VARS)), names(cbsa_wide))
+
+cbsa_df <- cbsa_wide |>
+  mutate(
+    caribbean_pop = rowSums(across(all_of(carib_cols_cbsa)), na.rm = TRUE),
+    caribbean_share = if_else(total_pop > 0, caribbean_pop / total_pop, NA_real_),
+    is_nyc_metro = str_detect(NAME, "New York-Newark-Jersey City")
+  ) |>
+  select(GEOID, NAME, total_pop, caribbean_pop, caribbean_share, is_nyc_metro)
+
+# Data Acquisition: pull census tract-level estimates for NYC's five counties with geometry (`geometry = TRUE`, `cb = TRUE`) and cache the `sf` object in `data/mp03/`.
+tracts_cache <- fs::path(DATA_DIR, paste0("nyc_tracts_caribbean_", ACS_YEAR, ".rds"))
+
+if (!fs::file_exists(tracts_cache)) {
+  nyc_tracts_raw <- get_acs(
+    geography = "tract",
+    variables = c(
+      total_pop = TOTAL_POP_VAR,
+      set_names(CARIBBEAN_VARS, paste0("carib_", seq_along(CARIBBEAN_VARS)))
+    ),
+    state = "NY",
+    county = NYC_COUNTIES,
+    year = ACS_YEAR,
+    survey = "acs5",
+    geometry = TRUE,
+    cb = TRUE
+  )
+  saveRDS(nyc_tracts_raw, tracts_cache)
+} else {
+  nyc_tracts_raw <- readRDS(tracts_cache)
+}
+
+# Now clean the nyc tracts
+tracts_wide <- nyc_tracts_raw |>
+  select(-moe) |>
+  pivot_wider(names_from = variable, values_from = estimate)
+
+carib_cols_tracts <- intersect(paste0("carib_", seq_along(CARIBBEAN_VARS)), names(tracts_wide))
+
+nyc_tracts <- tracts_wide |>
+  mutate(
+    total_pop = replace_na(total_pop, 0),
+    caribbean_pop = rowSums(across(all_of(carib_cols_tracts)), na.rm = TRUE),
+    caribbean_share = if_else(total_pop > 0, caribbean_pop / total_pop, 0)
+  ) |>
+  select(GEOID, NAME, total_pop, caribbean_pop, caribbean_share, geometry) |>
+  st_transform(2263)
+
+# Data Acquisition: Define load_nyc_nta() using httr2, rvest, unzip(), and sf::st_read() to download, unzip, and read the 2020 NTA shapefile into R. Validate resolved URLs and filter links with base/string logic rather than purrr predicates to avoid missing-link and range subsetting errors (errors that I got without doing so). If scraping or zipped shapefile extraction fails due to 503 throttling or invalid archives, fall back to caching and reading the NYC OpenData GeoJSON via sf::st_read().
+
+load_nyc_nta <- function() {
+  dir_name <- fs::path("data", "mp03")
+  unzip_dir <- fs::path(dir_name, "nyc_nta_2020")
+  zip_file <- fs::path(dir_name, "nyc_nta_2020.zip")
+  geojson_file <- fs::path(dir_name, "nyc_nta_2020.geojson")
+  fs::dir_create(dir_name, recurse = TRUE)
+
+  if (fs::file_exists(geojson_file)) {
+    nta_sf <- sf::st_read(geojson_file, quiet = TRUE) |>
+      sf::st_transform(2263)
+  } else {
+    shp_files <- if (fs::dir_exists(unzip_dir)) {
+      fs::dir_ls(unzip_dir, recurse = TRUE, glob = "*.shp")
+    } else {
+      character(0)
+    }
+
+    if (length(shp_files) == 0 && !fs::file_exists(zip_file)) {
+      page_url <- "https://www.nyc.gov/content/planning/pages/resources/datasets/neighborhood-tabulation"
+      page_resp <- tryCatch(
+        request(page_url) |>
+          req_headers(`User-Agent` = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)") |>
+          req_retry(max_tries = 2) |>
+          req_perform() |>
+          resp_body_html(),
+        error = function(e) NULL
+      )
+
+      zip_url <- NA_character_
+      if (!is.null(page_resp)) {
+        links <- page_resp |> html_elements("a")
+        hrefs <- str_trim(html_attr(links, "href"))
+        texts <- str_squish(html_text2(links))
+        valid <- !is.na(hrefs) & nzchar(hrefs) & !str_starts(hrefs, "#|javascript:|mailto:")
+        hrefs <- hrefs[valid]
+        texts <- texts[valid]
+
+        hit_idx <- which(
+          str_detect(str_to_lower(hrefs), "\\.zip($|\\?)") &
+            (str_detect(str_to_lower(hrefs), "nta|2020") | str_detect(str_to_lower(texts), "2020|nta|download"))
+        )
+        if (length(hit_idx) > 0) {
+          zip_url <- xml2::url_absolute(hrefs[[hit_idx[[1]]]], page_url)
+        }
+      }
+
+      if (!is.na(zip_url) && str_detect(zip_url, "^https?://")) {
+        tryCatch(
+          request(zip_url) |>
+            req_headers(`User-Agent` = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)") |>
+            req_retry(max_tries = 2) |>
+            req_perform(path = zip_file),
+          error = function(e) NULL
+        )
+      }
+    }
+
+    if (fs::file_exists(zip_file) && length(shp_files) == 0) {
+      tryCatch({
+        fs::dir_create(unzip_dir, recurse = TRUE)
+        unzip(zip_file, exdir = unzip_dir)
+        shp_files <- fs::dir_ls(unzip_dir, recurse = TRUE, glob = "*.shp")
+      }, error = function(e) {
+        if (fs::file_exists(zip_file)) fs::file_delete(zip_file)
+      })
+    }
+
+    if (length(shp_files) > 0) {
+      nta_sf <- sf::st_read(shp_files[[1]], quiet = TRUE) |>
+        sf::st_transform(2263)
+    } else {
+      geojson_url <- "https://data.cityofnewyork.us/resource/9nt8-h7nd.geojson?$limit=5000"
+      request(geojson_url) |>
+        req_headers(`User-Agent` = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)") |>
+        req_retry(max_tries = 4) |>
+        req_perform(path = geojson_file)
+
+      nta_sf <- sf::st_read(geojson_file, quiet = TRUE) |>
+        sf::st_transform(2263)
+    }
+  }
+
+  drop_cols <- intersect(
+    names(nta_sf),
+    c("Shape_Leng", "Shape_Area", "SHAPE_Leng", "SHAPE_Area", "BoroCode", "CountyFIPS")
+  )
+
+  nta_sf |>
+    select(-all_of(drop_cols))
+}
+
+nyc_nta <- load_nyc_nta()
+
+# Assign each census tract to a 2020 NTA (nta2020) using an interior point (sf::st_point_on_surface()) and sf::st_join(), match any unmatched tract to its nearest NTA via sf::st_nearest_feature(), drop geometry to summarize total and Caribbean population counts, and join the results back to the NTA polygons to calculate shares, area in square miles, and population densities.
+
+nta_id_col <- "nta2020"
+
+nta_lookup <- nyc_nta |>
+  select(all_of(nta_id_col), ntaname, boroname)
+
+joined_tracts_nta <- nyc_tracts |>
+  mutate(.tract_pt = sf::st_point_on_surface(geometry)) |>
+  sf::st_set_geometry(".tract_pt") |>
+  sf::st_join(nta_lookup, left = TRUE) |>
+  sf::st_set_geometry("geometry") |>
+  select(-.tract_pt)
+
+unmatched_idx <- which(is.na(joined_tracts_nta[[nta_id_col]]))
+
+if (length(unmatched_idx) > 0) {
+  nearest_nta <- sf::st_nearest_feature(
+    sf::st_point_on_surface(sf::st_geometry(joined_tracts_nta)[unmatched_idx]),
+    nyc_nta
+  )
+  joined_tracts_nta$nta2020[unmatched_idx] <- nyc_nta$nta2020[nearest_nta]
+  joined_tracts_nta$ntaname[unmatched_idx] <- nyc_nta$ntaname[nearest_nta]
+  joined_tracts_nta$boroname[unmatched_idx] <- nyc_nta$boroname[nearest_nta]
+}
+
+# summarize and reconnect nta
+nta_pop_summary <- joined_tracts_nta |>
+  sf::st_drop_geometry() |>
+  group_by(.data[[nta_id_col]]) |>
+  summarize(
+    nta_total_pop = sum(total_pop, na.rm = TRUE),
+    nta_caribbean_pop = sum(caribbean_pop, na.rm = TRUE),
+    n_tracts_assigned = n(),
+    .groups = "drop"
+  ) |>
+  mutate(
+    nta_caribbean_share = if_else(nta_total_pop > 0, nta_caribbean_pop / nta_total_pop, 0)
+  )
+
+nyc_nta_pop <- nyc_nta |>
+  left_join(nta_pop_summary, by = nta_id_col) |>
+  mutate(
+    nta_total_pop = replace_na(nta_total_pop, 0),
+    nta_caribbean_pop = replace_na(nta_caribbean_pop, 0),
+    n_tracts_assigned = replace_na(n_tracts_assigned, 0L),
+    nta_caribbean_share = replace_na(nta_caribbean_share, 0),
+    nta_area_sq_mi = as.numeric(sf::st_area(geometry)) / 27878400,
+    pop_density_sq_mi = if_else(nta_area_sq_mi > 0, nta_total_pop / nta_area_sq_mi, 0),
+    caribbean_density_sq_mi = if_else(nta_area_sq_mi > 0, nta_caribbean_pop / nta_area_sq_mi, 0)
+  )
+
+# Finally, page through NYC OpenData's PLUTO CSV endpoint using `$limit` and `$offset`, combine batches with `dplyr::bind_rows()`, and cache the result as a CSV in `data/mp03/`.
+load_nyc_pluto <- function(limit = 50000) {
+  pluto_csv <- fs::path(DATA_DIR, "nyc_pluto_2020tracts.csv")
+
+  if (fs::file_exists(pluto_csv)) {
+    return(
+      readr::read_csv(
+        pluto_csv,
+        col_select = any_of(c(
+          "borough", "bct2020", "officearea", "resarea",
+          "unitsres", "unitstotal", "numfloors", "bldgarea", "comarea"
+        )),
+        show_col_types = FALSE
+      )
+    )
+  }
+
+  pluto_endpoint <- "https://data.cityofnewyork.us/resource/64uk-42ks.csv"
+  select_cols <- paste(
+    c(
+      "borough", "bct2020", "officearea", "resarea",
+      "unitsres", "unitstotal", "numfloors", "bldgarea", "comarea"
+    ),
+    collapse = ","
+  )
+
+  offset <- 0L
+  chunks <- list()
+
+  repeat {
+    batch <- request(pluto_endpoint) |>
+      req_url_query(
+        `$select` = select_cols,
+        `$limit` = limit,
+        `$offset` = offset,
+        `$order` = ":id"
+      ) |>
+      req_headers(`User-Agent` = "Mozilla/5.0 (STA9750 Student Project)") |>
+      req_retry(max_tries = 4) |>
+      req_perform() |>
+      resp_body_string() |>
+      readr::read_csv(show_col_types = FALSE)
+
+    if (nrow(batch) == 0L) {
+      break
+    }
+
+    chunks[[length(chunks) + 1L]] <- batch
+
+    if (nrow(batch) < limit) {
+      break
+    }
+
+    offset <- offset + limit
+  }
+
+  pluto_full <- dplyr::bind_rows(chunks) |>
+    mutate(
+      bct2020 = str_pad(as.character(bct2020), width = 7, side = "left", pad = "0"),
+      officearea = replace_na(as.numeric(officearea), 0),
+      resarea = replace_na(as.numeric(resarea), 0),
+      comarea = replace_na(as.numeric(comarea), 0),
+      bldgarea = replace_na(as.numeric(bldgarea), 0),
+      unitsres = replace_na(as.numeric(unitsres), 0),
+      unitstotal = replace_na(as.numeric(unitstotal), 0),
+      numfloors = replace_na(as.numeric(numfloors), 0)
+    )
+
+  readr::write_csv(pluto_full, pluto_csv)
+  pluto_full
+}
+
+pluto_df <- load_nyc_pluto()
+```
+
+```{r}
+#| label: Data Exploration Preparation 
+pluto_clean <- pluto_df |>
+  mutate(
+    bct2020 = str_pad(str_trim(as.character(bct2020)), width = 7, side = "left", pad = "0")
+  )
+
+pluto_by_tract <- pluto_clean |>
+  group_by(bct2020) |>
+  summarize(
+    total_office_sqft = sum(officearea, na.rm = TRUE),
+    total_res_sqft = sum(resarea, na.rm = TRUE),
+    total_com_sqft = sum(comarea, na.rm = TRUE),
+    total_bldg_sqft = sum(bldgarea, na.rm = TRUE),
+    total_res_units = sum(unitsres, na.rm = TRUE),
+    max_floors = max(numfloors, na.rm = TRUE),
+    mean_floors = mean(numfloors, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    max_floors = if_else(is.infinite(max_floors), 0, max_floors),
+    commercial_share_sqft = if_else(
+      total_bldg_sqft > 0,
+      total_com_sqft / total_bldg_sqft,
+      0
+    )
+  )
+
+# join tract tables
+nyc_tracts_enriched <- nyc_tracts |>
+  mutate(
+    county_code = str_sub(GEOID, 3, 5),
+    tract_6 = str_sub(GEOID, 6, 11),
+    boro_digit = case_when(
+      county_code == "061" ~ "1",
+      county_code == "005" ~ "2",
+      county_code == "047" ~ "3",
+      county_code == "081" ~ "4",
+      county_code == "085" ~ "5",
+      TRUE ~ NA_character_
+    ),
+    bct2020 = paste0(boro_digit, tract_6)
+  ) |>
+  left_join(pluto_by_tract, by = "bct2020") |>
+  mutate(
+    across(
+      c(total_office_sqft, total_res_sqft, total_com_sqft, total_bldg_sqft, total_res_units),
+      ~ replace_na(.x, 0)
+    ),
+    pop_per_res_sqft = if_else(total_res_sqft > 0, total_pop / total_res_sqft, NA_real_),
+    pop_per_res_unit = if_else(total_res_units > 0, total_pop / total_res_units, NA_real_),
+    caribbean_per_res_sqft = if_else(total_res_sqft > 0, caribbean_pop / total_res_sqft, NA_real_)
+  )
+
+#  join nta pluto tables
+pluto_pts_ready <- pluto_clean |>
+  mutate(
+    county_code = case_when(
+      borough == "MN" ~ "061",
+      borough == "BX" ~ "005",
+      borough == "BK" ~ "047",
+      borough == "QN" ~ "081",
+      borough == "SI" ~ "085",
+      TRUE ~ NA_character_
+    ),
+    GEOID = paste0("36", county_code, str_sub(bct2020, 2, 7))
+  )
+
+tract_nta_lookup <- joined_tracts_nta |>
+  sf::st_drop_geometry() |>
+  select(GEOID, all_of(c(nta_id_col, nta_name_col)))
+
+pluto_nta_summary <- pluto_pts_ready |>
+  inner_join(tract_nta_lookup, by = "GEOID") |>
+  group_by(.data[[nta_id_col]]) |>
+  summarize(
+    nta_res_units = sum(unitsres, na.rm = TRUE),
+    nta_res_sqft = sum(resarea, na.rm = TRUE),
+    nta_office_sqft = sum(officearea, na.rm = TRUE),
+    nta_max_floors = max(numfloors, na.rm = TRUE),
+    nta_p90_floors = quantile(numfloors, probs = 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(nta_max_floors = if_else(is.infinite(nta_max_floors), 0, nta_max_floors))
+
+nyc_nta_full <- nyc_nta_pop |>
+  left_join(pluto_nta_summary, by = nta_id_col) |>
+  mutate(
+    nta_res_units = replace_na(nta_res_units, 0),
+    nta_res_sqft = replace_na(nta_res_sqft, 0),
+    nta_max_floors = replace_na(nta_max_floors, 0),
+    nta_p90_floors = replace_na(nta_p90_floors, 0)
+  )
+```
+
+### Q1: Census Tract with the Most Office Floor Area in NYC
+
+```{r}
+#| label: q1-top-office-tract
+top_office_tract <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  arrange(desc(total_office_sqft)) |>
+  slice(1)
+```
+
+The NYC census tract with the most office floor area is tract **`r top_office_tract$bct2020`** (`r top_office_tract$NAME.x`), with **`r comma(round(top_office_tract$total_office_sqft))`** square feet of office space (`officearea`).
+
+### Q2: NYC NTA with the Most Residential Units
+
+```{r}
+#| label: q2-top-units-table
+top_units_nta <- nyc_nta_full |>
+  sf::st_drop_geometry() |>
+  arrange(desc(nta_res_units)) |>
+  slice_head(n = 8) |>
+  select(
+    nta_code = all_of(nta_id_col),
+    nta_name = all_of(nta_name_col),
+    nta_res_units,
+    nta_total_pop,
+    nta_caribbean_pop
+  )
+
+top_units_nta |>
+  gt() |>
+  tab_header(
+    title = "Top NYC Neighborhood Tabulation Areas by Residential Units",
+    subtitle = "Aggregated from NYC PLUTO (unitsres) and ACS 5-Year estimates"
+  ) |>
+  cols_label(
+    nta_code = "NTA Code",
+    nta_name = "Neighborhood (NTA)",
+    nta_res_units = "Residential Units",
+    nta_total_pop = "Total Population",
+    nta_caribbean_pop = "Caribbean-American Pop."
+  ) |>
+  fmt_number(columns = c(nta_res_units, nta_total_pop, nta_caribbean_pop), decimals = 0)
+```
+
+### Q3: Highest Population Density — Per Residential Sq. Ft. vs. Per Residential Unit
+
+```{r}
+#| label: q3-density-comparison
+top_density_sqft <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  filter(total_res_sqft >= 10000, total_pop >= 200) |>
+  arrange(desc(pop_per_res_sqft)) |>
+  slice(1)
+
+top_density_unit <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  filter(total_res_units >= 50, total_pop >= 200) |>
+  arrange(desc(pop_per_res_unit)) |>
+  slice(1)
+```
+
+Among tracts with meaningful housing stock (`total_res_sqft >= 10,000` or `total_res_units >= 50`), the highest density per residential square foot is tract **`r top_density_sqft$bct2020`** (`r top_density_sqft$NAME.x`) at **`r number(top_density_sqft$pop_per_res_sqft, accuracy = 0.001)`** residents per residential sq. ft., while residents per residential unit peaks in tract **`r top_density_unit$bct2020`** (`r top_density_unit$NAME.x`) at **`r number(top_density_unit$pop_per_res_unit, accuracy = 0.01)`** residents per unit. Changing from floor area to units shifts the top spot toward tracts with larger average household sizes.
+
+### Q4: Top 5 Non-NYC Metro Areas by Share of Caribbean-American Population
+
+```{r}
+#| label: q4-top5-non-nyc-cbsa
+top5_non_nyc_cbsa <- cbsa_df |>
+  filter(!is_nyc_metro, total_pop >= 100000) |>
+  arrange(desc(caribbean_share)) |>
+  slice_head(n = 5) |>
+  select(NAME, total_pop, caribbean_pop, caribbean_share)
+
+top5_non_nyc_cbsa |>
+  gt() |>
+  tab_header(
+    title = "Top 5 Non-NYC Metro Areas by Caribbean-American Population Share",
+    subtitle = paste0("ACS ", ACS_YEAR, " 5-Year Estimates (CBSAs with total pop. >= 100,000)")
+  ) |>
+  cols_label(
+    NAME = "Metropolitan Statistical Area (CBSA)",
+    total_pop = "Total Population",
+    caribbean_pop = "Caribbean-American Pop.",
+    caribbean_share = "Share of Metro Pop."
+  ) |>
+  fmt_number(columns = c(total_pop, caribbean_pop), decimals = 0) |>
+  fmt_percent(columns = caribbean_share, decimals = 2)
+```
+
+### Q5: Ancestry Distribution in a Non-NYC Metro Hub
+
+```{r}
+#| label: q5-download-metro-mix
+top_metro_geoid <- cbsa_df |>
+  filter(!is_nyc_metro, total_pop >= 100000) |>
+  arrange(desc(caribbean_share)) |>
+  slice(1) |>
+  pull(GEOID)
+
+q5_cache <- fs::path(DATA_DIR, paste0("metro_mix_", top_metro_geoid, "_", ACS_YEAR, ".rds"))
+
+if (!fs::file_exists(q5_cache)) {
+  named_vec <- c(
+    total = TOTAL_POP_VAR,
+    mexican = "B03001_004",
+    korean = "B02018_005",
+    irish = "B04006_049"
+  )
+  for (idx in seq_along(CARIBBEAN_VARS)) {
+    cd <- CARIBBEAN_VARS[[idx]]
+    lbl <- acs_vars |> filter(name == cd) |> pull(label) |> first()
+    clean_nm <- make.names(str_trunc(str_to_lower(lbl), 28))
+    named_vec[paste0(idx, "_", clean_nm)] <- cd
+  }
+
+  metro_mix_raw <- get_acs(
+    geography = "cbsa",
+    variables = named_vec,
+    year = ACS_YEAR,
+    survey = "acs5",
+    geometry = FALSE
+  ) |>
+    filter(GEOID == top_metro_geoid)
+
+  saveRDS(metro_mix_raw, q5_cache)
+} else {
+  metro_mix_raw <- readRDS(q5_cache)
+}
+```
+
+```{r}
+#| label: q5-table-metro-mix
+metro_denom <- metro_mix_raw |> filter(variable == "total") |> pull(estimate) |> first()
+
+metro_mix_raw |>
+  filter(variable != "total", estimate > 0) |>
+  mutate(share_of_metro = estimate / metro_denom) |>
+  arrange(desc(estimate)) |>
+  slice_head(n = 8) |>
+  select(Group = variable, Estimate = estimate, Share = share_of_metro) |>
+  gt() |>
+  tab_header(
+    title = paste0("Leading Selected Ancestry / Origin Groups in ", top5_non_nyc_cbsa$NAME[[1]]),
+    subtitle = paste0("Share of total metro population (", comma(metro_denom), ")")
+  ) |>
+  fmt_number(columns = Estimate, decimals = 0) |>
+  fmt_percent(columns = Share, decimals = 2)
+```
+
+### Q6: Share of All U.S. Caribbean-Americans in NY State vs. Other Major Metros
+
+```{r}
+#| label: q6-download-us-caribbean
+us_cache <- fs::path(DATA_DIR, paste0("us_caribbean_", ACS_YEAR, ".rds"))
+
+if (!fs::file_exists(us_cache)) {
+  us_raw <- get_acs(
+    geography = "us",
+    variables = c(
+      total_pop = TOTAL_POP_VAR,
+      set_names(CARIBBEAN_VARS, paste0("carib_", seq_along(CARIBBEAN_VARS)))
+    ),
+    year = ACS_YEAR,
+    survey = "acs5"
+  )
+  saveRDS(us_raw, us_cache)
+} else {
+  us_raw <- readRDS(us_cache)
+}
+```
+
+```{r}
+#| label: q6-compute-shares
+us_carib_total <- us_raw |>
+  filter(str_starts(variable, "carib_")) |>
+  pull(estimate) |>
+  sum(na.rm = TRUE)
+
+ny_carib_total <- sum(nyc_tracts$caribbean_pop, na.rm = TRUE)
+top5_other_carib <- sum(top5_non_nyc_cbsa$caribbean_pop, na.rm = TRUE)
+```
+
+Nationwide, **`r comma(us_carib_total)`** residents report Caribbean ancestry; New York City alone accounts for **`r comma(ny_carib_total)`** (**`r percent(ny_carib_total / us_carib_total, accuracy = 0.1)`**), while the top five non-NYC metro areas by share hold **`r comma(top5_other_carib)`** (**`r percent(top5_other_carib / us_carib_total, accuracy = 0.1)`**).
+
+### Q7: Population vs. Housing Stock Across NYC Tracts (Linear vs. Non-Linear)
+
+```{r}
+#| label: q7-correlations
+housing_cor_df <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  filter(total_pop > 0, total_res_sqft > 0, total_res_units > 0)
+
+r_units <- cor(housing_cor_df$total_pop, housing_cor_df$total_res_units)
+r_sqft <- cor(housing_cor_df$total_pop, housing_cor_df$total_res_sqft)
+```
+
+```{r}
+#| label: q7-plot-pop-vs-housing
+set.seed(9750)
+housing_cor_df |>
+  slice_sample(n = min(1500, nrow(housing_cor_df))) |>
+  ggplot(aes(x = total_res_units, y = total_pop)) +
+  geom_point(alpha = 0.35, color = "#1f618d") +
+  geom_smooth(method = "loess", se = FALSE, color = "#c0392b", linewidth = 1.1) +
+  scale_x_continuous(labels = comma) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "NYC Tract Population vs. Residential Units",
+    subtitle = paste0("Pearson r = ", round(r_units, 2), " (with residential sq. ft. r = ", round(r_sqft, 2), ")"),
+    x = "Total Residential Units (PLUTO)",
+    y = "Total Tract Population (ACS-5)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+While population scales positively with residential units ($r = `r round(r_units, 2)`$) and residential square footage ($r = `r round(r_sqft, 2)`$), the spread widens at higher unit counts due to differences in household size and building types.
+
+### Q8: NTAs with the Tallest Buildings (`numfloors`)
+
+```{r}
+#| label: q8-tallest-ntas-table
+nyc_nta_full |>
+  sf::st_drop_geometry() |>
+  arrange(desc(nta_max_floors)) |>
+  slice_head(n = 8) |>
+  select(
+    nta_code = all_of(nta_id_col),
+    nta_name = all_of(nta_name_col),
+    nta_max_floors,
+    nta_p90_floors,
+    nta_total_pop
+  ) |>
+  gt() |>
+  tab_header(
+    title = "NYC Neighborhoods with the Tallest Buildings",
+    subtitle = "Maximum and 90th-percentile floor counts from PLUTO (numfloors)"
+  ) |>
+  cols_label(
+    nta_code = "NTA Code",
+    nta_name = "Neighborhood (NTA)",
+    nta_max_floors = "Max Floors",
+    nta_p90_floors = "90th Pct. Floors",
+    nta_total_pop = "Population"
+  ) |>
+  fmt_number(columns = c(nta_max_floors, nta_p90_floors), decimals = 1) |>
+  fmt_number(columns = nta_total_pop, decimals = 0)
+```
+
+### Q9 & Extra Credit #01: Interactive Population Density Map + Linked Panels (`ggiraph` + `patchwork`)
+
+We pair an interactive NTA population density map with an interactive bar chart of top Caribbean-American NTAs linked via `data_id` in `ggiraph` and composed with `patchwork`.
+
+```{r}
+#| label: q9-prepare-linked-data
+nta_plot_df <- nyc_nta_full |>
+  mutate(
+    nta_id_chr = as.character(.data[[nta_id_col]]),
+    nta_label = as.character(.data[[nta_name_col]]),
+    tooltip_txt = paste0(
+      "<b>", nta_label, "</b> (", nta_id_chr, ")<br>",
+      "Total Pop: ", comma(nta_total_pop), "<br>",
+      "Pop. Density: ", comma(round(pop_density_sq_mi)), " /sq mi<br>",
+      "Caribbean-American Pop.: ", comma(nta_caribbean_pop), " (",
+      percent(nta_caribbean_share, accuracy = 0.1), ")"
+    )
+  )
+
+top_carib_ntas <- nta_plot_df |>
+  sf::st_drop_geometry() |>
+  arrange(desc(nta_caribbean_pop)) |>
+  slice_head(n = 10)
+```
+
+```{r}
+#| label: q9-build-linked-panels
+gg_map <- ggplot(nta_plot_df) +
+  geom_sf_interactive(
+    aes(
+      fill = pop_density_sq_mi,
+      data_id = nta_id_chr,
+      tooltip = tooltip_txt
+    ),
+    color = "white",
+    linewidth = 0.15
+  ) +
+  scale_fill_viridis_c(
+    option = "magma",
+    trans = "sqrt",
+    labels = comma,
+    name = "Pop. / sq mi"
+  ) +
+  labs(title = "NYC Population Density by NTA") +
+  theme_void(base_size = 11)
+
+gg_bar <- ggplot(
+  top_carib_ntas,
+  aes(
+    x = nta_caribbean_pop,
+    y = reorder(nta_label, nta_caribbean_pop),
+    data_id = nta_id_chr,
+    tooltip = tooltip_txt
+  )
+) +
+  geom_col_interactive(fill = "#1f78b4") +
+  scale_x_continuous(labels = comma) +
+  labs(
+    title = "Top 10 NTAs by Caribbean-American Residents",
+    x = "Caribbean-American Population",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#| label: q9-render-girafe
+linked_vis <- (gg_map | gg_bar) + plot_layout(widths = c(1.15, 1))
+
+girafe(
+  ggobj = linked_vis,
+  width_svg = 11,
+  height_svg = 5.5,
+  options = list(
+    opts_hover(css = "fill:#f39c12;stroke:#111111;stroke-width:1.2px;cursor:pointer;"),
+    opts_selection(type = "single", css = "fill:#e74c3c;stroke:#111111;"),
+    opts_tooltip(use_fill = FALSE)
+  )
+)
+```
+
+### Q10: Residents Living in "Primarily Commercial" Tracts
+
+```{r}
+#| label: q10-commercial-tracts
+commercial_tracts <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  filter(total_bldg_sqft > 0, total_com_sqft > total_res_sqft)
+
+pop_in_commercial_tracts <- sum(commercial_tracts$total_pop, na.rm = TRUE)
+```
+
+Roughly **`r comma(pop_in_commercial_tracts)`** New Yorkers live in census tracts where commercial floor area (`comarea`) exceeds residential floor area (`resarea`).
