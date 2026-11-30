@@ -507,6 +507,7 @@ top_units_nta |>
 ```
 
 Similarly, looking at overall housing supply (shown in the Table above) shows that the neighborhoods with the most residential units, such as Upper East Side–Lenox Hill–Roosevelt Island (60,305 units) and Upper West Side (Central) (57,297 units), are heavily concentrated in Manhattan yet house relatively small Caribbean-American populations (roughly 1,000 to 3,100 residents, or under 5% of their totals). This reinforces that Caribbean-American settlement in New York City is not simply driven by where the largest volume of apartments exists, pointing instead toward distinct neighborhood clustering elsewhere in the outer boroughs.
+
 ```{r}
 #| echo: true
 #| output: false
@@ -714,7 +715,7 @@ top5_non_nyc_cbsa |>
 
 Outside New York, the Caribbean diaspora practically owns the Florida coastline. The Miami, Fort Lauderdale, and West Palm Beach metro area runs away with the crown at 1.19 million residents (19.06% of the metro), nearly matching NYC all on its own. Meanwhile, Port St. Lucie (10.28%) and Orlando (10.00%) sit comfortably in the one in ten tier alongside Naples (8.60%) and Salisbury, MD (7.69%). Whether in a massive gateway metro or a smaller East Coast hub, Caribbean roots clearly anchor these local demographics.
 
-### Q5: Ancestry Distribution in a Non-NYC Metro Hub
+### Ancestry Distribution in a Non-NYC Metro Hub
 
 ```{r}
 # Ancestry Distribution in a Non-NYC Metro Hub
