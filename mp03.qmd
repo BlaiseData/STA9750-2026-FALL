@@ -530,31 +530,51 @@ Density metrics reveals that the highest density per residential square foot is 
 ```{r}
 #| label: q4-top5-non-nyc-cbsa
 top5_non_nyc_cbsa <- cbsa_df |>
-  filter(!is_nyc_metro, total_pop >= 100000) |>
-  arrange(desc(caribbean_share)) |>
-  slice_head(n = 5) |>
-  select(NAME, total_pop, caribbean_pop, caribbean_share)
+  dplyr::filter(!is_nyc_metro, total_pop >= 100000) |>
+  dplyr::arrange(dplyr::desc(caribbean_share)) |>
+  dplyr::slice_head(n = 5) |>
+  dplyr::select(NAME, total_pop, caribbean_pop, caribbean_share)
 
 top5_non_nyc_cbsa |>
-  gt() |>
-  tab_header(
-    title = "Top 5 Non-NYC Metro Areas by Caribbean-American Population Share",
+  gt::gt() |>
+  gt::tab_header(
+    title = gt::md("**Top 5 Non-NYC Metro Areas by Caribbean-American Population Share**"),
     subtitle = paste0("ACS ", ACS_YEAR, " 5-Year Estimates (CBSAs with total pop. >= 100,000)")
   ) |>
-  cols_label(
+  gt::cols_label(
     NAME = "Metropolitan Statistical Area (CBSA)",
     total_pop = "Total Population",
     caribbean_pop = "Caribbean-American Pop.",
     caribbean_share = "Share of Metro Pop."
   ) |>
-  fmt_number(columns = c(total_pop, caribbean_pop), decimals = 0) |>
-  fmt_percent(columns = caribbean_share, decimals = 2)
+  gt::fmt_number(columns = c(total_pop, caribbean_pop), decimals = 0) |>
+  gt::fmt_percent(columns = caribbean_share, decimals = 2) |>
+  gt::data_color(
+    columns = total_pop,
+    palette = c("#f7fcb9", "#d9f0a3", "#addd8e", "#78c679", "#41ab5d")
+  ) |>
+  gt::data_color(
+    columns = caribbean_pop,
+    palette = c("#ffffe5", "#fff7bc", "#fee391", "#fec44f", "#fe9929")
+  ) |>
+  gt::data_color(
+    columns = caribbean_share,
+    palette = c("#edf8e9", "#bae4b3", "#74c476", "#238b45", "#005a32")
+  ) |>
+  gt::tab_source_note(
+    source_note = "Source: U.S. Census Bureau ACS 5-Year Estimates. Excludes NYC metro CBSA; filtered to CBSAs with total population >= 100,000."
+  ) |>
+  gt::tab_options(
+    table.font.size = gt::px(14),
+    heading.title.font.size = gt::px(16),
+    column_labels.font.weight = "bold"
+  )
 ```
 
 ### Q5: Ancestry Distribution in a Non-NYC Metro Hub
 
 ```{r}
-#| label: q5-download-metro-mix
+# Ancestry Distribution in a Non-NYC Metro Hub
 top_metro_geoid <- cbsa_df |>
   filter(!is_nyc_metro, total_pop >= 100000) |>
   arrange(desc(caribbean_share)) |>
@@ -590,25 +610,74 @@ if (!fs::file_exists(q5_cache)) {
 } else {
   metro_mix_raw <- readRDS(q5_cache)
 }
-```
 
-```{r}
-#| label: q5-table-metro-mix
-metro_denom <- metro_mix_raw |> filter(variable == "total") |> pull(estimate) |> first()
+# table creation
+metro_denom <- metro_mix_raw |>
+  dplyr::filter(variable == "total") |>
+  dplyr::pull(estimate) |>
+  dplyr::first()
 
-metro_mix_raw |>
-  filter(variable != "total", estimate > 0) |>
-  mutate(share_of_metro = estimate / metro_denom) |>
-  arrange(desc(estimate)) |>
-  slice_head(n = 8) |>
-  select(Group = variable, Estimate = estimate, Share = share_of_metro) |>
-  gt() |>
-  tab_header(
-    title = paste0("Leading Selected Ancestry / Origin Groups in ", top5_non_nyc_cbsa$NAME[[1]]),
-    subtitle = paste0("Share of total metro population (", comma(metro_denom), ")")
+metro_mix_clean <- metro_mix_raw |>
+  dplyr::filter(variable != "total", estimate > 0) |>
+  dplyr::mutate(
+    Group = dplyr::case_when(
+      stringr::str_starts(variable, "2_")  ~ "West Indian (excl. Hispanic)",
+      stringr::str_starts(variable, "3_")  ~ "Bahamian",
+      stringr::str_starts(variable, "9_")  ~ "Haitian",
+      stringr::str_starts(variable, "10_") ~ "Jamaican",
+      stringr::str_starts(variable, "11_") ~ "Trinidadian and Tobagonian",
+      stringr::str_starts(variable, "13_") ~ "Other West Indian",
+      tolower(variable) == "irish"         ~ "Irish",
+      tolower(variable) == "mexican"       ~ "Mexican",
+      TRUE ~ variable |>
+        stringr::str_replace_all("\\.+", " ") |>
+        stringr::str_trim() |>
+        stringr::str_to_title()
+    ),
+    share_of_metro = estimate / metro_denom
   ) |>
-  fmt_number(columns = Estimate, decimals = 0) |>
-  fmt_percent(columns = Share, decimals = 2)
+  dplyr::arrange(dplyr::desc(estimate)) |>
+  dplyr::slice_head(n = 8) |>
+  dplyr::select(Group, Estimate = estimate, Share = share_of_metro)
+
+metro_mix_clean |>
+  gt::gt() |>
+  gt::tab_header(
+    title = gt::md(paste0("**Leading Ancestry & Origin Groups in ", top5_non_nyc_cbsa$NAME[[1]], "**")),
+    subtitle = paste0("Share of total metro population (", scales::comma(metro_denom), ") | ACS ", ACS_YEAR, " 5-Year Estimates")
+  ) |>
+  gt::cols_label(
+    Group = "Ancestry / Origin Group",
+    Estimate = "Estimated Pop.",
+    Share = "Share of Metro"
+  ) |>
+  gt::fmt_number(columns = Estimate, decimals = 0) |>
+  gt::fmt_percent(columns = Share, decimals = 2) |>
+  gt::data_color(
+    columns = Estimate,
+    palette = c("#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15")
+  ) |>
+  gt::data_color(
+    columns = Share,
+    palette = c("#eff3ff", "#bdd7e7", "#6baed6", "#3182bd", "#08519c")
+  ) |>
+  gt::grand_summary_rows(
+    columns = c(Estimate, Share),
+    fns = list(`Top 8 Combined` = ~sum(.)),
+    fmt = list(
+      ~gt::fmt_number(., columns = Estimate, decimals = 0),
+      ~gt::fmt_percent(., columns = Share, decimals = 2)
+    )
+  ) |>
+  gt::tab_source_note(
+    source_note = "Source: U.S. Census Bureau ACS 5-Year Estimates (Tables B04006 & B03001). Note: Ancestry categories can overlap where respondents report multiple ancestries."
+  ) |>
+  gt::tab_options(
+    table.font.size = gt::px(14),
+    heading.title.font.size = gt::px(16),
+    column_labels.font.weight = "bold",
+    grand_summary_row.background.color = "#f7f7f7"
+  )
 ```
 
 ### Q6: Share of All U.S. Caribbean-Americans in NY State vs. Other Major Metros
@@ -709,6 +778,8 @@ nyc_nta_full |>
   fmt_number(columns = c(nta_max_floors, nta_p90_floors), decimals = 1) |>
   fmt_number(columns = nta_total_pop, decimals = 0)
 ```
+
+Finally, looking at building height in Q8 helps round out this structural baseline: the tallest buildings reach `r max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors, na.rm = TRUE)` floors in `r sf::st_drop_geometry(nyc_nta_full)[[nta_name_col]][which.max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors)]`, showing how vertical high-rise construction contrasts with lower-scale housing stock across the city before we focus directly on Caribbean-American population shares, densities, and neighborhood clusters.
 
 ### Population Density Map
 
