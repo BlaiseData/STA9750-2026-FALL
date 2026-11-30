@@ -182,19 +182,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a>
-  <ul class="collapse">
-  <li><a href="#q1-census-tract-with-the-most-office-floor-area-in-nyc" id="toc-q1-census-tract-with-the-most-office-floor-area-in-nyc" class="nav-link" data-scroll-target="#q1-census-tract-with-the-most-office-floor-area-in-nyc">Q1: Census Tract with the Most Office Floor Area in NYC</a></li>
-  <li><a href="#q2-nyc-nta-with-the-most-residential-units" id="toc-q2-nyc-nta-with-the-most-residential-units" class="nav-link" data-scroll-target="#q2-nyc-nta-with-the-most-residential-units">Q2: NYC NTA with the Most Residential Units</a></li>
-  <li><a href="#q3-highest-population-density-per-residential-sq.-ft.-vs.-per-residential-unit" id="toc-q3-highest-population-density-per-residential-sq.-ft.-vs.-per-residential-unit" class="nav-link" data-scroll-target="#q3-highest-population-density-per-residential-sq.-ft.-vs.-per-residential-unit">Q3: Highest Population Density — Per Residential Sq. Ft. vs.&nbsp;Per Residential Unit</a></li>
+  <li><a href="#a-look-into-the-general-population." id="toc-a-look-into-the-general-population." class="nav-link active" data-scroll-target="#a-look-into-the-general-population.">A look into the general population.</a></li>
   <li><a href="#q4-top-5-non-nyc-metro-areas-by-share-of-caribbean-american-population" id="toc-q4-top-5-non-nyc-metro-areas-by-share-of-caribbean-american-population" class="nav-link" data-scroll-target="#q4-top-5-non-nyc-metro-areas-by-share-of-caribbean-american-population">Q4: Top 5 Non-NYC Metro Areas by Share of Caribbean-American Population</a></li>
   <li><a href="#q5-ancestry-distribution-in-a-non-nyc-metro-hub" id="toc-q5-ancestry-distribution-in-a-non-nyc-metro-hub" class="nav-link" data-scroll-target="#q5-ancestry-distribution-in-a-non-nyc-metro-hub">Q5: Ancestry Distribution in a Non-NYC Metro Hub</a></li>
   <li><a href="#q6-share-of-all-u.s.-caribbean-americans-in-ny-state-vs.-other-major-metros" id="toc-q6-share-of-all-u.s.-caribbean-americans-in-ny-state-vs.-other-major-metros" class="nav-link" data-scroll-target="#q6-share-of-all-u.s.-caribbean-americans-in-ny-state-vs.-other-major-metros">Q6: Share of All U.S. Caribbean-Americans in NY State vs.&nbsp;Other Major Metros</a></li>
   <li><a href="#q7-population-vs.-housing-stock-across-nyc-tracts-linear-vs.-non-linear" id="toc-q7-population-vs.-housing-stock-across-nyc-tracts-linear-vs.-non-linear" class="nav-link" data-scroll-target="#q7-population-vs.-housing-stock-across-nyc-tracts-linear-vs.-non-linear">Q7: Population vs.&nbsp;Housing Stock Across NYC Tracts (Linear vs.&nbsp;Non-Linear)</a></li>
   <li><a href="#q8-ntas-with-the-tallest-buildings-numfloors" id="toc-q8-ntas-with-the-tallest-buildings-numfloors" class="nav-link" data-scroll-target="#q8-ntas-with-the-tallest-buildings-numfloors">Q8: NTAs with the Tallest Buildings (<code>numfloors</code>)</a></li>
-  <li><a href="#q9-extra-credit-01-interactive-population-density-map-linked-panels-ggiraph-patchwork" id="toc-q9-extra-credit-01-interactive-population-density-map-linked-panels-ggiraph-patchwork" class="nav-link" data-scroll-target="#q9-extra-credit-01-interactive-population-density-map-linked-panels-ggiraph-patchwork">Q9 &amp; Extra Credit #01: Interactive Population Density Map + Linked Panels (<code>ggiraph</code> + <code>patchwork</code>)</a></li>
+  <li><a href="#population-density-map" id="toc-population-density-map" class="nav-link" data-scroll-target="#population-density-map">Population Density Map</a></li>
   <li><a href="#q10-residents-living-in-primarily-commercial-tracts" id="toc-q10-residents-living-in-primarily-commercial-tracts" class="nav-link" data-scroll-target="#q10-residents-living-in-primarily-commercial-tracts">Q10: Residents Living in “Primarily Commercial” Tracts</a></li>
-  </ul></li>
   <li><a href="#welcomed-by-the-new-colossus-caribbean-american-communities-in-nyc-and-beyond-task-7" id="toc-welcomed-by-the-new-colossus-caribbean-american-communities-in-nyc-and-beyond-task-7" class="nav-link" data-scroll-target="#welcomed-by-the-new-colossus-caribbean-american-communities-in-nyc-and-beyond-task-7">Welcomed by the New Colossus: Caribbean-American Communities in NYC and Beyond (Task 7)</a></li>
   </ul>
 </nav>
@@ -240,8 +235,6 @@ window.Quarto = {
 <figcaption>Caribbean representation in New York City</figcaption>
 </figure>
 </div>
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <p>Across the United States, Caribbean-American communities shape neighborhood commerce, civic life, and urban culture—from central and eastern Brooklyn and parts of Queens to hubs across South Florida and the Northeast. Writing for <em>Welcomed by the New Colossus: An Atlas of American Communities</em>, this report examines where Caribbean-Americans concentrate across Metropolitan Statistical Areas (CBSAs) nationwide and how population density relates to residential housing stock and building height across New York City.</p>
 <div class="cell">
 <details class="code-fold">
@@ -589,108 +582,109 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pluto_clean <span class="ot">&lt;-</span> pluto_df <span class="sc">|&gt;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">bct2020 =</span> <span class="fu">str_pad</span>(<span class="fu">str_trim</span>(<span class="fu">as.character</span>(bct2020)), <span class="at">width =</span> <span class="dv">7</span>, <span class="at">side =</span> <span class="st">"left"</span>, <span class="at">pad =</span> <span class="st">"0"</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>pluto_by_tract <span class="ot">&lt;-</span> pluto_clean <span class="sc">|&gt;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(bct2020) <span class="sc">|&gt;</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_office_sqft =</span> <span class="fu">sum</span>(officearea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_res_sqft =</span> <span class="fu">sum</span>(resarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_com_sqft =</span> <span class="fu">sum</span>(comarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_bldg_sqft =</span> <span class="fu">sum</span>(bldgarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_res_units =</span> <span class="fu">sum</span>(unitsres, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_floors =</span> <span class="fu">max</span>(numfloors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_floors =</span> <span class="fu">mean</span>(numfloors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_floors =</span> <span class="fu">if_else</span>(<span class="fu">is.infinite</span>(max_floors), <span class="dv">0</span>, max_floors),</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">commercial_share_sqft =</span> <span class="fu">if_else</span>(</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      total_bldg_sqft <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      total_com_sqft <span class="sc">/</span> total_bldg_sqft,</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      <span class="dv">0</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># join tract tables</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>nyc_tracts_enriched <span class="ot">&lt;-</span> nyc_tracts <span class="sc">|&gt;</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">county_code =</span> <span class="fu">str_sub</span>(GEOID, <span class="dv">3</span>, <span class="dv">5</span>),</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">tract_6 =</span> <span class="fu">str_sub</span>(GEOID, <span class="dv">6</span>, <span class="dv">11</span>),</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">boro_digit =</span> <span class="fu">case_when</span>(</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"061"</span> <span class="sc">~</span> <span class="st">"1"</span>,</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"005"</span> <span class="sc">~</span> <span class="st">"2"</span>,</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"047"</span> <span class="sc">~</span> <span class="st">"3"</span>,</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"081"</span> <span class="sc">~</span> <span class="st">"4"</span>,</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"085"</span> <span class="sc">~</span> <span class="st">"5"</span>,</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">bct2020 =</span> <span class="fu">paste0</span>(boro_digit, tract_6)</span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(pluto_by_tract, <span class="at">by =</span> <span class="st">"bct2020"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(total_office_sqft, total_res_sqft, total_com_sqft, total_bldg_sqft, total_res_units),</span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>      <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>)</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_per_res_sqft =</span> <span class="fu">if_else</span>(total_res_sqft <span class="sc">&gt;</span> <span class="dv">0</span>, total_pop <span class="sc">/</span> total_res_sqft, <span class="cn">NA_real_</span>),</span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_per_res_unit =</span> <span class="fu">if_else</span>(total_res_units <span class="sc">&gt;</span> <span class="dv">0</span>, total_pop <span class="sc">/</span> total_res_units, <span class="cn">NA_real_</span>),</span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">caribbean_per_res_sqft =</span> <span class="fu">if_else</span>(total_res_sqft <span class="sc">&gt;</span> <span class="dv">0</span>, caribbean_pop <span class="sc">/</span> total_res_sqft, <span class="cn">NA_real_</span>)</span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="co"># join nta pluto tables</span></span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>pluto_pts_ready <span class="ot">&lt;-</span> pluto_clean <span class="sc">|&gt;</span></span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">county_code =</span> <span class="fu">case_when</span>(</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"MN"</span> <span class="sc">~</span> <span class="st">"061"</span>,</span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"BX"</span> <span class="sc">~</span> <span class="st">"005"</span>,</span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"BK"</span> <span class="sc">~</span> <span class="st">"047"</span>,</span>
-<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"QN"</span> <span class="sc">~</span> <span class="st">"081"</span>,</span>
-<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"SI"</span> <span class="sc">~</span> <span class="st">"085"</span>,</span>
-<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
-<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>    <span class="at">GEOID =</span> <span class="fu">paste0</span>(<span class="st">"36"</span>, county_code, <span class="fu">str_sub</span>(bct2020, <span class="dv">2</span>, <span class="dv">7</span>))</span>
-<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>nta_id_col <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">c</span>(<span class="st">"nta2020"</span>, <span class="st">"NTA2020"</span>, <span class="st">"ntacode"</span>), <span class="fu">names</span>(joined_tracts_nta))[<span class="dv">1</span>]</span>
-<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.na</span>(nta_id_col)) {</span>
-<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>  nta_id_col <span class="ot">&lt;-</span> <span class="st">"nta2020"</span></span>
-<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>nta_name_col <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">c</span>(<span class="st">"ntaname"</span>, <span class="st">"NTAName"</span>, <span class="st">"nta_name"</span>), <span class="fu">names</span>(joined_tracts_nta))[<span class="dv">1</span>]</span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>tract_nta_lookup <span class="ot">&lt;-</span> joined_tracts_nta <span class="sc">|&gt;</span></span>
-<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
-<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(GEOID, <span class="fu">all_of</span>(nta_id_col), <span class="fu">any_of</span>(nta_name_col))</span>
-<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>pluto_nta_summary <span class="ot">&lt;-</span> pluto_pts_ready <span class="sc">|&gt;</span></span>
-<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(tract_nta_lookup, <span class="at">by =</span> <span class="st">"GEOID"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(.data[[nta_id_col]]) <span class="sc">|&gt;</span></span>
-<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_units =</span> <span class="fu">sum</span>(unitsres, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_sqft =</span> <span class="fu">sum</span>(resarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_office_sqft =</span> <span class="fu">sum</span>(officearea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_max_floors =</span> <span class="fu">max</span>(numfloors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_p90_floors =</span> <span class="fu">quantile</span>(numfloors, <span class="at">probs =</span> <span class="fl">0.90</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
-<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nta_max_floors =</span> <span class="fu">if_else</span>(<span class="fu">is.infinite</span>(nta_max_floors), <span class="dv">0</span>, nta_max_floors))</span>
-<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>nyc_nta_full <span class="ot">&lt;-</span> nyc_nta_pop <span class="sc">|&gt;</span></span>
-<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(pluto_nta_summary, <span class="at">by =</span> nta_id_col) <span class="sc">|&gt;</span></span>
-<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_units =</span> <span class="fu">replace_na</span>(nta_res_units, <span class="dv">0</span>),</span>
-<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_sqft =</span> <span class="fu">replace_na</span>(nta_res_sqft, <span class="dv">0</span>),</span>
-<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_max_floors =</span> <span class="fu">replace_na</span>(nta_max_floors, <span class="dv">0</span>),</span>
-<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_p90_floors =</span> <span class="fu">replace_na</span>(nta_p90_floors, <span class="dv">0</span>)</span>
-<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Data Exploration Preparation</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pluto_clean <span class="ot">&lt;-</span> pluto_df <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">bct2020 =</span> <span class="fu">str_pad</span>(<span class="fu">str_trim</span>(<span class="fu">as.character</span>(bct2020)), <span class="at">width =</span> <span class="dv">7</span>, <span class="at">side =</span> <span class="st">"left"</span>, <span class="at">pad =</span> <span class="st">"0"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>pluto_by_tract <span class="ot">&lt;-</span> pluto_clean <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(bct2020) <span class="sc">|&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_office_sqft =</span> <span class="fu">sum</span>(officearea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_res_sqft =</span> <span class="fu">sum</span>(resarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_com_sqft =</span> <span class="fu">sum</span>(comarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_bldg_sqft =</span> <span class="fu">sum</span>(bldgarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_res_units =</span> <span class="fu">sum</span>(unitsres, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_floors =</span> <span class="fu">max</span>(numfloors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_floors =</span> <span class="fu">mean</span>(numfloors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_floors =</span> <span class="fu">if_else</span>(<span class="fu">is.infinite</span>(max_floors), <span class="dv">0</span>, max_floors),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">commercial_share_sqft =</span> <span class="fu">if_else</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      total_bldg_sqft <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      total_com_sqft <span class="sc">/</span> total_bldg_sqft,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      <span class="dv">0</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="co"># join tract tables</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>nyc_tracts_enriched <span class="ot">&lt;-</span> nyc_tracts <span class="sc">|&gt;</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">county_code =</span> <span class="fu">str_sub</span>(GEOID, <span class="dv">3</span>, <span class="dv">5</span>),</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">tract_6 =</span> <span class="fu">str_sub</span>(GEOID, <span class="dv">6</span>, <span class="dv">11</span>),</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">boro_digit =</span> <span class="fu">case_when</span>(</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"061"</span> <span class="sc">~</span> <span class="st">"1"</span>,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"005"</span> <span class="sc">~</span> <span class="st">"2"</span>,</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"047"</span> <span class="sc">~</span> <span class="st">"3"</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"081"</span> <span class="sc">~</span> <span class="st">"4"</span>,</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>      county_code <span class="sc">==</span> <span class="st">"085"</span> <span class="sc">~</span> <span class="st">"5"</span>,</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">bct2020 =</span> <span class="fu">paste0</span>(boro_digit, tract_6)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(pluto_by_tract, <span class="at">by =</span> <span class="st">"bct2020"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(total_office_sqft, total_res_sqft, total_com_sqft, total_bldg_sqft, total_res_units),</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>      <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>)</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_per_res_sqft =</span> <span class="fu">if_else</span>(total_res_sqft <span class="sc">&gt;</span> <span class="dv">0</span>, total_pop <span class="sc">/</span> total_res_sqft, <span class="cn">NA_real_</span>),</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop_per_res_unit =</span> <span class="fu">if_else</span>(total_res_units <span class="sc">&gt;</span> <span class="dv">0</span>, total_pop <span class="sc">/</span> total_res_units, <span class="cn">NA_real_</span>),</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">caribbean_per_res_sqft =</span> <span class="fu">if_else</span>(total_res_sqft <span class="sc">&gt;</span> <span class="dv">0</span>, caribbean_pop <span class="sc">/</span> total_res_sqft, <span class="cn">NA_real_</span>)</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="co"># join nta pluto tables</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>pluto_pts_ready <span class="ot">&lt;-</span> pluto_clean <span class="sc">|&gt;</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">county_code =</span> <span class="fu">case_when</span>(</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"MN"</span> <span class="sc">~</span> <span class="st">"061"</span>,</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"BX"</span> <span class="sc">~</span> <span class="st">"005"</span>,</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"BK"</span> <span class="sc">~</span> <span class="st">"047"</span>,</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"QN"</span> <span class="sc">~</span> <span class="st">"081"</span>,</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>      borough <span class="sc">==</span> <span class="st">"SI"</span> <span class="sc">~</span> <span class="st">"085"</span>,</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>    <span class="at">GEOID =</span> <span class="fu">paste0</span>(<span class="st">"36"</span>, county_code, <span class="fu">str_sub</span>(bct2020, <span class="dv">2</span>, <span class="dv">7</span>))</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>nta_id_col <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">c</span>(<span class="st">"nta2020"</span>, <span class="st">"NTA2020"</span>, <span class="st">"ntacode"</span>), <span class="fu">names</span>(joined_tracts_nta))[<span class="dv">1</span>]</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.na</span>(nta_id_col)) {</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>  nta_id_col <span class="ot">&lt;-</span> <span class="st">"nta2020"</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>nta_name_col <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">c</span>(<span class="st">"ntaname"</span>, <span class="st">"NTAName"</span>, <span class="st">"nta_name"</span>), <span class="fu">names</span>(joined_tracts_nta))[<span class="dv">1</span>]</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>tract_nta_lookup <span class="ot">&lt;-</span> joined_tracts_nta <span class="sc">|&gt;</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(GEOID, <span class="fu">all_of</span>(nta_id_col), <span class="fu">any_of</span>(nta_name_col))</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>pluto_nta_summary <span class="ot">&lt;-</span> pluto_pts_ready <span class="sc">|&gt;</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(tract_nta_lookup, <span class="at">by =</span> <span class="st">"GEOID"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(.data[[nta_id_col]]) <span class="sc">|&gt;</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_units =</span> <span class="fu">sum</span>(unitsres, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_sqft =</span> <span class="fu">sum</span>(resarea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_office_sqft =</span> <span class="fu">sum</span>(officearea, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_max_floors =</span> <span class="fu">max</span>(numfloors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_p90_floors =</span> <span class="fu">quantile</span>(numfloors, <span class="at">probs =</span> <span class="fl">0.90</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nta_max_floors =</span> <span class="fu">if_else</span>(<span class="fu">is.infinite</span>(nta_max_floors), <span class="dv">0</span>, nta_max_floors))</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>nyc_nta_full <span class="ot">&lt;-</span> nyc_nta_pop <span class="sc">|&gt;</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(pluto_nta_summary, <span class="at">by =</span> nta_id_col) <span class="sc">|&gt;</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_units =</span> <span class="fu">replace_na</span>(nta_res_units, <span class="dv">0</span>),</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_res_sqft =</span> <span class="fu">replace_na</span>(nta_res_sqft, <span class="dv">0</span>),</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_max_floors =</span> <span class="fu">replace_na</span>(nta_max_floors, <span class="dv">0</span>),</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_p90_floors =</span> <span class="fu">replace_na</span>(nta_p90_floors, <span class="dv">0</span>)</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<section id="q1-census-tract-with-the-most-office-floor-area-in-nyc" class="level3">
-<h3 class="anchored" data-anchor-id="q1-census-tract-with-the-most-office-floor-area-in-nyc">Q1: Census Tract with the Most Office Floor Area in NYC</h3>
+<section id="a-look-into-the-general-population." class="level3">
+<h3 class="anchored" data-anchor-id="a-look-into-the-general-population.">A look into the general population.</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -700,10 +694,8 @@ window.Quarto = {
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The NYC census tract with the most office floor area is tract <strong>1000900</strong> (), with <strong>17,396,739</strong> square feet of office space (<code>officearea</code>).</p>
-</section>
-<section id="q2-nyc-nta-with-the-most-residential-units" class="level3">
-<h3 class="anchored" data-anchor-id="q2-nyc-nta-with-the-most-residential-units">Q2: NYC NTA with the Most Residential Units</h3>
+<p>Before we get into the specific demographics, it is important for us to look at some aspects of the general population. This is important because New York City’s physical and residential landscape shapes where communities can live and how densely they settle. Establishing this citywide housing and population baseline first allows us to distinguish whether Caribbean-American residential patterns simply mirror general urban density and housing supply or reflect distinct neighborhood-level clustering.</p>
+<p>For example, the NYC census tract with the most office floor area is tract <strong>1000900</strong> (), with <strong>17,396,739</strong> square feet of office space (<code>officearea</code>). Highlighting a heavily commercial tract like this at the start shows that large parts of the city’s built footprint are dedicated to daytime employment and business activity rather than residential living—so when we later map Caribbean-American population counts, shares, and densities across neighborhoods, we know these commercial cores are structurally distinct from the residential communities where people actually live and settle.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -735,23 +727,23 @@ window.Quarto = {
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(nta_res_units, nta_total_pop, nta_caribbean_pop), <span class="at">decimals =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="vxcwtlemaa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#vxcwtlemaa table {
+<div id="qvfhcomrcf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#qvfhcomrcf table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#vxcwtlemaa thead, #vxcwtlemaa tbody, #vxcwtlemaa tfoot, #vxcwtlemaa tr, #vxcwtlemaa td, #vxcwtlemaa th {
+#qvfhcomrcf thead, #qvfhcomrcf tbody, #qvfhcomrcf tfoot, #qvfhcomrcf tr, #qvfhcomrcf td, #qvfhcomrcf th {
   border-style: none;
 }
 
-#vxcwtlemaa p {
+#qvfhcomrcf p {
   margin: 0;
   padding: 0;
 }
 
-#vxcwtlemaa .gt_table {
+#qvfhcomrcf .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -777,12 +769,12 @@ window.Quarto = {
   border-left-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_caption {
+#qvfhcomrcf .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#vxcwtlemaa .gt_title {
+#qvfhcomrcf .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -794,7 +786,7 @@ window.Quarto = {
   border-bottom-width: 0;
 }
 
-#vxcwtlemaa .gt_subtitle {
+#qvfhcomrcf .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -806,7 +798,7 @@ window.Quarto = {
   border-top-width: 0;
 }
 
-#vxcwtlemaa .gt_heading {
+#qvfhcomrcf .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -818,13 +810,13 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_bottom_border {
+#qvfhcomrcf .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_col_headings {
+#qvfhcomrcf .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -839,7 +831,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_col_heading {
+#qvfhcomrcf .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -859,7 +851,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#vxcwtlemaa .gt_column_spanner_outer {
+#qvfhcomrcf .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -871,15 +863,15 @@ window.Quarto = {
   padding-right: 4px;
 }
 
-#vxcwtlemaa .gt_column_spanner_outer:first-child {
+#qvfhcomrcf .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#vxcwtlemaa .gt_column_spanner_outer:last-child {
+#qvfhcomrcf .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#vxcwtlemaa .gt_column_spanner {
+#qvfhcomrcf .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -891,11 +883,11 @@ window.Quarto = {
   width: 100%;
 }
 
-#vxcwtlemaa .gt_spanner_row {
+#qvfhcomrcf .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#vxcwtlemaa .gt_group_heading {
+#qvfhcomrcf .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -921,7 +913,7 @@ window.Quarto = {
   text-align: left;
 }
 
-#vxcwtlemaa .gt_empty_group_heading {
+#qvfhcomrcf .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -936,15 +928,15 @@ window.Quarto = {
   vertical-align: middle;
 }
 
-#vxcwtlemaa .gt_from_md > :first-child {
+#qvfhcomrcf .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#vxcwtlemaa .gt_from_md > :last-child {
+#qvfhcomrcf .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#vxcwtlemaa .gt_row {
+#qvfhcomrcf .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -963,7 +955,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#vxcwtlemaa .gt_stub {
+#qvfhcomrcf .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -976,7 +968,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vxcwtlemaa .gt_stub_row_group {
+#qvfhcomrcf .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -990,15 +982,15 @@ window.Quarto = {
   vertical-align: top;
 }
 
-#vxcwtlemaa .gt_row_group_first td {
+#qvfhcomrcf .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#vxcwtlemaa .gt_row_group_first th {
+#qvfhcomrcf .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#vxcwtlemaa .gt_summary_row {
+#qvfhcomrcf .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1008,16 +1000,16 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vxcwtlemaa .gt_first_summary_row {
+#qvfhcomrcf .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_first_summary_row.thick {
+#qvfhcomrcf .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#vxcwtlemaa .gt_last_summary_row {
+#qvfhcomrcf .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1027,7 +1019,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_grand_summary_row {
+#qvfhcomrcf .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1037,7 +1029,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vxcwtlemaa .gt_first_grand_summary_row {
+#qvfhcomrcf .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1047,7 +1039,7 @@ window.Quarto = {
   border-top-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_last_grand_summary_row_top {
+#qvfhcomrcf .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1057,11 +1049,11 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_striped {
+#qvfhcomrcf .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#vxcwtlemaa .gt_table_body {
+#qvfhcomrcf .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1070,7 +1062,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_footnotes {
+#qvfhcomrcf .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1084,7 +1076,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_footnote {
+#qvfhcomrcf .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1093,7 +1085,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vxcwtlemaa .gt_sourcenotes {
+#qvfhcomrcf .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1107,7 +1099,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#vxcwtlemaa .gt_sourcenote {
+#qvfhcomrcf .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1115,72 +1107,72 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#vxcwtlemaa .gt_left {
+#qvfhcomrcf .gt_left {
   text-align: left;
 }
 
-#vxcwtlemaa .gt_center {
+#qvfhcomrcf .gt_center {
   text-align: center;
 }
 
-#vxcwtlemaa .gt_right {
+#qvfhcomrcf .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#vxcwtlemaa .gt_font_normal {
+#qvfhcomrcf .gt_font_normal {
   font-weight: normal;
 }
 
-#vxcwtlemaa .gt_font_bold {
+#qvfhcomrcf .gt_font_bold {
   font-weight: bold;
 }
 
-#vxcwtlemaa .gt_font_italic {
+#qvfhcomrcf .gt_font_italic {
   font-style: italic;
 }
 
-#vxcwtlemaa .gt_super {
+#qvfhcomrcf .gt_super {
   font-size: 65%;
 }
 
-#vxcwtlemaa .gt_footnote_marks {
+#qvfhcomrcf .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#vxcwtlemaa .gt_asterisk {
+#qvfhcomrcf .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#vxcwtlemaa .gt_indent_1 {
+#qvfhcomrcf .gt_indent_1 {
   text-indent: 5px;
 }
 
-#vxcwtlemaa .gt_indent_2 {
+#qvfhcomrcf .gt_indent_2 {
   text-indent: 10px;
 }
 
-#vxcwtlemaa .gt_indent_3 {
+#qvfhcomrcf .gt_indent_3 {
   text-indent: 15px;
 }
 
-#vxcwtlemaa .gt_indent_4 {
+#qvfhcomrcf .gt_indent_4 {
   text-indent: 20px;
 }
 
-#vxcwtlemaa .gt_indent_5 {
+#qvfhcomrcf .gt_indent_5 {
   text-indent: 25px;
 }
 
-#vxcwtlemaa .katex-display {
+#qvfhcomrcf .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#vxcwtlemaa div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#qvfhcomrcf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1264,9 +1256,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-</section>
-<section id="q3-highest-population-density-per-residential-sq.-ft.-vs.-per-residential-unit" class="level3">
-<h3 class="anchored" data-anchor-id="q3-highest-population-density-per-residential-sq.-ft.-vs.-per-residential-unit">Q3: Highest Population Density — Per Residential Sq. Ft. vs.&nbsp;Per Residential Unit</h3>
+<p>Similarly, looking at overall housing supply (shown in the Table above) shows that the neighborhoods with the most residential units, such as Upper East Side–Lenox Hill–Roosevelt Island (60,305 units) and Upper West Side (Central) (57,297 units), are heavily concentrated in Manhattan yet house relatively small Caribbean-American populations (roughly 1,000 to 3,100 residents, or under 5% of their totals). This reinforces that Caribbean-American settlement in New York City is not simply driven by where the largest volume of apartments exists, pointing instead toward distinct neighborhood clustering elsewhere in the outer boroughs.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -1283,7 +1273,7 @@ window.Quarto = {
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Among tracts with meaningful housing stock (<code>total_res_sqft &gt;= 10,000</code> or <code>total_res_units &gt;= 50</code>), the highest density per residential square foot is tract <strong>2046203</strong> () at <strong>0.023</strong> residents per residential sq. ft., while residents per residential unit peaks in tract <strong>2046205</strong> () at <strong>36.33</strong> residents per unit. Changing from floor area to units shifts the top spot toward tracts with larger average household sizes.</p>
+<p>Density metrics reveals that the highest density per residential square foot is tract <strong>2046203</strong> () at <strong>0.023</strong> residents per residential sq. ft., while residents per residential unit peaks in tract <strong>2046205</strong> () at <strong>36.33</strong> residents per unit. This distinction matters for our demographic analysis because high density can reflect either small living spaces or larger household sizes, giving us a clearer lens for interpreting residential crowding when we examine outer-borough Caribbean-American communities. Changing from floor area to units shifts the top spot toward tracts with larger average household sizes.</p>
 </section>
 <section id="q4-top-5-non-nyc-metro-areas-by-share-of-caribbean-american-population" class="level3">
 <h3 class="anchored" data-anchor-id="q4-top-5-non-nyc-metro-areas-by-share-of-caribbean-american-population">Q4: Top 5 Non-NYC Metro Areas by Share of Caribbean-American Population</h3>
@@ -1312,23 +1302,23 @@ window.Quarto = {
 <span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_percent</span>(<span class="at">columns =</span> caribbean_share, <span class="at">decimals =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="mayvidgfej" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#mayvidgfej table {
+<div id="agfeajjnef" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#agfeajjnef table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#mayvidgfej thead, #mayvidgfej tbody, #mayvidgfej tfoot, #mayvidgfej tr, #mayvidgfej td, #mayvidgfej th {
+#agfeajjnef thead, #agfeajjnef tbody, #agfeajjnef tfoot, #agfeajjnef tr, #agfeajjnef td, #agfeajjnef th {
   border-style: none;
 }
 
-#mayvidgfej p {
+#agfeajjnef p {
   margin: 0;
   padding: 0;
 }
 
-#mayvidgfej .gt_table {
+#agfeajjnef .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1354,12 +1344,12 @@ window.Quarto = {
   border-left-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_caption {
+#agfeajjnef .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#mayvidgfej .gt_title {
+#agfeajjnef .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1371,7 +1361,7 @@ window.Quarto = {
   border-bottom-width: 0;
 }
 
-#mayvidgfej .gt_subtitle {
+#agfeajjnef .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1383,7 +1373,7 @@ window.Quarto = {
   border-top-width: 0;
 }
 
-#mayvidgfej .gt_heading {
+#agfeajjnef .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1395,13 +1385,13 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_bottom_border {
+#agfeajjnef .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_col_headings {
+#agfeajjnef .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1416,7 +1406,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_col_heading {
+#agfeajjnef .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1436,7 +1426,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#mayvidgfej .gt_column_spanner_outer {
+#agfeajjnef .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1448,15 +1438,15 @@ window.Quarto = {
   padding-right: 4px;
 }
 
-#mayvidgfej .gt_column_spanner_outer:first-child {
+#agfeajjnef .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#mayvidgfej .gt_column_spanner_outer:last-child {
+#agfeajjnef .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#mayvidgfej .gt_column_spanner {
+#agfeajjnef .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1468,11 +1458,11 @@ window.Quarto = {
   width: 100%;
 }
 
-#mayvidgfej .gt_spanner_row {
+#agfeajjnef .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#mayvidgfej .gt_group_heading {
+#agfeajjnef .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1498,7 +1488,7 @@ window.Quarto = {
   text-align: left;
 }
 
-#mayvidgfej .gt_empty_group_heading {
+#agfeajjnef .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1513,15 +1503,15 @@ window.Quarto = {
   vertical-align: middle;
 }
 
-#mayvidgfej .gt_from_md > :first-child {
+#agfeajjnef .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#mayvidgfej .gt_from_md > :last-child {
+#agfeajjnef .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#mayvidgfej .gt_row {
+#agfeajjnef .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1540,7 +1530,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#mayvidgfej .gt_stub {
+#agfeajjnef .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1553,7 +1543,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#mayvidgfej .gt_stub_row_group {
+#agfeajjnef .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1567,15 +1557,15 @@ window.Quarto = {
   vertical-align: top;
 }
 
-#mayvidgfej .gt_row_group_first td {
+#agfeajjnef .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#mayvidgfej .gt_row_group_first th {
+#agfeajjnef .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#mayvidgfej .gt_summary_row {
+#agfeajjnef .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1585,16 +1575,16 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#mayvidgfej .gt_first_summary_row {
+#agfeajjnef .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_first_summary_row.thick {
+#agfeajjnef .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#mayvidgfej .gt_last_summary_row {
+#agfeajjnef .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1604,7 +1594,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_grand_summary_row {
+#agfeajjnef .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1614,7 +1604,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#mayvidgfej .gt_first_grand_summary_row {
+#agfeajjnef .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1624,7 +1614,7 @@ window.Quarto = {
   border-top-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_last_grand_summary_row_top {
+#agfeajjnef .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1634,11 +1624,11 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_striped {
+#agfeajjnef .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#mayvidgfej .gt_table_body {
+#agfeajjnef .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1647,7 +1637,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_footnotes {
+#agfeajjnef .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1661,7 +1651,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_footnote {
+#agfeajjnef .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1670,7 +1660,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#mayvidgfej .gt_sourcenotes {
+#agfeajjnef .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1684,7 +1674,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#mayvidgfej .gt_sourcenote {
+#agfeajjnef .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1692,72 +1682,72 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#mayvidgfej .gt_left {
+#agfeajjnef .gt_left {
   text-align: left;
 }
 
-#mayvidgfej .gt_center {
+#agfeajjnef .gt_center {
   text-align: center;
 }
 
-#mayvidgfej .gt_right {
+#agfeajjnef .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#mayvidgfej .gt_font_normal {
+#agfeajjnef .gt_font_normal {
   font-weight: normal;
 }
 
-#mayvidgfej .gt_font_bold {
+#agfeajjnef .gt_font_bold {
   font-weight: bold;
 }
 
-#mayvidgfej .gt_font_italic {
+#agfeajjnef .gt_font_italic {
   font-style: italic;
 }
 
-#mayvidgfej .gt_super {
+#agfeajjnef .gt_super {
   font-size: 65%;
 }
 
-#mayvidgfej .gt_footnote_marks {
+#agfeajjnef .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#mayvidgfej .gt_asterisk {
+#agfeajjnef .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#mayvidgfej .gt_indent_1 {
+#agfeajjnef .gt_indent_1 {
   text-indent: 5px;
 }
 
-#mayvidgfej .gt_indent_2 {
+#agfeajjnef .gt_indent_2 {
   text-indent: 10px;
 }
 
-#mayvidgfej .gt_indent_3 {
+#agfeajjnef .gt_indent_3 {
   text-indent: 15px;
 }
 
-#mayvidgfej .gt_indent_4 {
+#agfeajjnef .gt_indent_4 {
   text-indent: 20px;
 }
 
-#mayvidgfej .gt_indent_5 {
+#agfeajjnef .gt_indent_5 {
   text-indent: 25px;
 }
 
-#mayvidgfej .katex-display {
+#agfeajjnef .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#mayvidgfej div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#agfeajjnef div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1877,23 +1867,23 @@ window.Quarto = {
 <span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_percent</span>(<span class="at">columns =</span> Share, <span class="at">decimals =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="lilhbwjhgp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#lilhbwjhgp table {
+<div id="kqpyuipfgh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kqpyuipfgh table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#lilhbwjhgp thead, #lilhbwjhgp tbody, #lilhbwjhgp tfoot, #lilhbwjhgp tr, #lilhbwjhgp td, #lilhbwjhgp th {
+#kqpyuipfgh thead, #kqpyuipfgh tbody, #kqpyuipfgh tfoot, #kqpyuipfgh tr, #kqpyuipfgh td, #kqpyuipfgh th {
   border-style: none;
 }
 
-#lilhbwjhgp p {
+#kqpyuipfgh p {
   margin: 0;
   padding: 0;
 }
 
-#lilhbwjhgp .gt_table {
+#kqpyuipfgh .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1919,12 +1909,12 @@ window.Quarto = {
   border-left-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_caption {
+#kqpyuipfgh .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#lilhbwjhgp .gt_title {
+#kqpyuipfgh .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1936,7 +1926,7 @@ window.Quarto = {
   border-bottom-width: 0;
 }
 
-#lilhbwjhgp .gt_subtitle {
+#kqpyuipfgh .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1948,7 +1938,7 @@ window.Quarto = {
   border-top-width: 0;
 }
 
-#lilhbwjhgp .gt_heading {
+#kqpyuipfgh .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1960,13 +1950,13 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_bottom_border {
+#kqpyuipfgh .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_col_headings {
+#kqpyuipfgh .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1981,7 +1971,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_col_heading {
+#kqpyuipfgh .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2001,7 +1991,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#lilhbwjhgp .gt_column_spanner_outer {
+#kqpyuipfgh .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2013,15 +2003,15 @@ window.Quarto = {
   padding-right: 4px;
 }
 
-#lilhbwjhgp .gt_column_spanner_outer:first-child {
+#kqpyuipfgh .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#lilhbwjhgp .gt_column_spanner_outer:last-child {
+#kqpyuipfgh .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#lilhbwjhgp .gt_column_spanner {
+#kqpyuipfgh .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2033,11 +2023,11 @@ window.Quarto = {
   width: 100%;
 }
 
-#lilhbwjhgp .gt_spanner_row {
+#kqpyuipfgh .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#lilhbwjhgp .gt_group_heading {
+#kqpyuipfgh .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2063,7 +2053,7 @@ window.Quarto = {
   text-align: left;
 }
 
-#lilhbwjhgp .gt_empty_group_heading {
+#kqpyuipfgh .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2078,15 +2068,15 @@ window.Quarto = {
   vertical-align: middle;
 }
 
-#lilhbwjhgp .gt_from_md > :first-child {
+#kqpyuipfgh .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#lilhbwjhgp .gt_from_md > :last-child {
+#kqpyuipfgh .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#lilhbwjhgp .gt_row {
+#kqpyuipfgh .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2105,7 +2095,7 @@ window.Quarto = {
   overflow-x: hidden;
 }
 
-#lilhbwjhgp .gt_stub {
+#kqpyuipfgh .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2118,7 +2108,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#lilhbwjhgp .gt_stub_row_group {
+#kqpyuipfgh .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2132,15 +2122,15 @@ window.Quarto = {
   vertical-align: top;
 }
 
-#lilhbwjhgp .gt_row_group_first td {
+#kqpyuipfgh .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#lilhbwjhgp .gt_row_group_first th {
+#kqpyuipfgh .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#lilhbwjhgp .gt_summary_row {
+#kqpyuipfgh .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2150,16 +2140,16 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#lilhbwjhgp .gt_first_summary_row {
+#kqpyuipfgh .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_first_summary_row.thick {
+#kqpyuipfgh .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#lilhbwjhgp .gt_last_summary_row {
+#kqpyuipfgh .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2169,7 +2159,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_grand_summary_row {
+#kqpyuipfgh .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2179,7 +2169,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#lilhbwjhgp .gt_first_grand_summary_row {
+#kqpyuipfgh .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2189,7 +2179,7 @@ window.Quarto = {
   border-top-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_last_grand_summary_row_top {
+#kqpyuipfgh .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2199,11 +2189,11 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_striped {
+#kqpyuipfgh .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#lilhbwjhgp .gt_table_body {
+#kqpyuipfgh .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2212,7 +2202,7 @@ window.Quarto = {
   border-bottom-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_footnotes {
+#kqpyuipfgh .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2226,7 +2216,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_footnote {
+#kqpyuipfgh .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2235,7 +2225,7 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#lilhbwjhgp .gt_sourcenotes {
+#kqpyuipfgh .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2249,7 +2239,7 @@ window.Quarto = {
   border-right-color: #D3D3D3;
 }
 
-#lilhbwjhgp .gt_sourcenote {
+#kqpyuipfgh .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2257,72 +2247,72 @@ window.Quarto = {
   padding-right: 5px;
 }
 
-#lilhbwjhgp .gt_left {
+#kqpyuipfgh .gt_left {
   text-align: left;
 }
 
-#lilhbwjhgp .gt_center {
+#kqpyuipfgh .gt_center {
   text-align: center;
 }
 
-#lilhbwjhgp .gt_right {
+#kqpyuipfgh .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#lilhbwjhgp .gt_font_normal {
+#kqpyuipfgh .gt_font_normal {
   font-weight: normal;
 }
 
-#lilhbwjhgp .gt_font_bold {
+#kqpyuipfgh .gt_font_bold {
   font-weight: bold;
 }
 
-#lilhbwjhgp .gt_font_italic {
+#kqpyuipfgh .gt_font_italic {
   font-style: italic;
 }
 
-#lilhbwjhgp .gt_super {
+#kqpyuipfgh .gt_super {
   font-size: 65%;
 }
 
-#lilhbwjhgp .gt_footnote_marks {
+#kqpyuipfgh .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#lilhbwjhgp .gt_asterisk {
+#kqpyuipfgh .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#lilhbwjhgp .gt_indent_1 {
+#kqpyuipfgh .gt_indent_1 {
   text-indent: 5px;
 }
 
-#lilhbwjhgp .gt_indent_2 {
+#kqpyuipfgh .gt_indent_2 {
   text-indent: 10px;
 }
 
-#lilhbwjhgp .gt_indent_3 {
+#kqpyuipfgh .gt_indent_3 {
   text-indent: 15px;
 }
 
-#lilhbwjhgp .gt_indent_4 {
+#kqpyuipfgh .gt_indent_4 {
   text-indent: 20px;
 }
 
-#lilhbwjhgp .gt_indent_5 {
+#kqpyuipfgh .gt_indent_5 {
   text-indent: 25px;
 }
 
-#lilhbwjhgp .katex-display {
+#kqpyuipfgh .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#lilhbwjhgp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kqpyuipfgh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -3030,87 +3020,79 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="q9-extra-credit-01-interactive-population-density-map-linked-panels-ggiraph-patchwork" class="level3">
-<h3 class="anchored" data-anchor-id="q9-extra-credit-01-interactive-population-density-map-linked-panels-ggiraph-patchwork">Q9 &amp; Extra Credit #01: Interactive Population Density Map + Linked Panels (<code>ggiraph</code> + <code>patchwork</code>)</h3>
-<p>We pair an interactive NTA population density map with an interactive bar chart of top Caribbean-American NTAs linked via <code>data_id</code> in <code>ggiraph</code> and composed with <code>patchwork</code>.</p>
+<section id="population-density-map" class="level3">
+<h3 class="anchored" data-anchor-id="population-density-map">Population Density Map</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>nta_plot_df <span class="ot">&lt;-</span> nyc_nta_full <span class="sc">|&gt;</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_id_chr =</span> <span class="fu">as.character</span>(.data[[nta_id_col]]),</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_label =</span> <span class="fu">as.character</span>(.data[[nta_name_col]]),</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">tooltip_txt =</span> <span class="fu">paste0</span>(</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">"&lt;b&gt;"</span>, nta_label, <span class="st">"&lt;/b&gt; ("</span>, nta_id_chr, <span class="st">")&lt;br&gt;"</span>,</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Total Pop: "</span>, <span class="fu">comma</span>(nta_total_pop), <span class="st">"&lt;br&gt;"</span>,</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Pop. Density: "</span>, <span class="fu">comma</span>(<span class="fu">round</span>(pop_density_sq_mi)), <span class="st">" /sq mi&lt;br&gt;"</span>,</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Caribbean-American Pop.: "</span>, <span class="fu">comma</span>(nta_caribbean_pop), <span class="st">" ("</span>,</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">percent</span>(nta_caribbean_share, <span class="at">accuracy =</span> <span class="fl">0.1</span>), <span class="st">")"</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>top_carib_ntas <span class="ot">&lt;-</span> nta_plot_df <span class="sc">|&gt;</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(nta_caribbean_pop)) <span class="sc">|&gt;</span></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>gg_map <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nta_plot_df) <span class="sc">+</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf_interactive</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">fill =</span> pop_density_sq_mi,</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">data_id =</span> nta_id_chr,</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">tooltip =</span> tooltip_txt</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"white"</span>,</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">0.15</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(</span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">option =</span> <span class="st">"magma"</span>,</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">trans =</span> <span class="st">"sqrt"</span>,</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> comma,</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">"Pop. / sq mi"</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"NYC Population Density by NTA"</span>) <span class="sc">+</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>gg_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  top_carib_ntas,</span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> nta_caribbean_pop,</span>
-<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">reorder</span>(nta_label, nta_caribbean_pop),</span>
-<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">data_id =</span> nta_id_chr,</span>
-<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">tooltip =</span> tooltip_txt</span>
-<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
-<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col_interactive</span>(<span class="at">fill =</span> <span class="st">"#1f78b4"</span>) <span class="sc">+</span></span>
-<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> comma) <span class="sc">+</span></span>
-<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Top 10 NTAs by Caribbean-American Residents"</span>,</span>
-<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Caribbean-American Population"</span>,</span>
-<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
-<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>linked_vis <span class="ot">&lt;-</span> (gg_map <span class="sc">|</span> gg_bar) <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.15</span>, <span class="dv">1</span>))</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">ggobj =</span> linked_vis,</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">width_svg =</span> <span class="dv">11</span>,</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">height_svg =</span> <span class="fl">5.5</span>,</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">options =</span> <span class="fu">list</span>(</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:#f39c12;stroke:#111111;stroke-width:1.2px;cursor:pointer;"</span>),</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">opts_selection</span>(<span class="at">type =</span> <span class="st">"single"</span>, <span class="at">css =</span> <span class="st">"fill:#e74c3c;stroke:#111111;"</span>),</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">opts_tooltip</span>(<span class="at">use_fill =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Interactive Population Density Map + Linked Panels (`ggiraph` + `patchwork`): We pair an interactive NTA population density map with an interactive bar chart of top Caribbean-American NTAs linked via `data_id` in `ggiraph` and composed with `patchwork`.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>nta_plot_df <span class="ot">&lt;-</span> nyc_nta_full <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_id_chr =</span> <span class="fu">as.character</span>(.data[[nta_id_col]]),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">nta_label =</span> <span class="fu">as.character</span>(.data[[nta_name_col]]),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">tooltip_txt =</span> <span class="fu">paste0</span>(</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"&lt;b&gt;"</span>, nta_label, <span class="st">"&lt;/b&gt; ("</span>, nta_id_chr, <span class="st">")&lt;br&gt;"</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Total Pop: "</span>, <span class="fu">comma</span>(nta_total_pop), <span class="st">"&lt;br&gt;"</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Pop. Density: "</span>, <span class="fu">comma</span>(<span class="fu">round</span>(pop_density_sq_mi)), <span class="st">" /sq mi&lt;br&gt;"</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Caribbean-American Pop.: "</span>, <span class="fu">comma</span>(nta_caribbean_pop), <span class="st">" ("</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">percent</span>(nta_caribbean_share, <span class="at">accuracy =</span> <span class="fl">0.1</span>), <span class="st">")"</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>top_carib_ntas <span class="ot">&lt;-</span> nta_plot_df <span class="sc">|&gt;</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(nta_caribbean_pop)) <span class="sc">|&gt;</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>gg_map <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nta_plot_df) <span class="sc">+</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf_interactive</span>(</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">fill =</span> pop_density_sq_mi,</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">data_id =</span> nta_id_chr,</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">tooltip =</span> tooltip_txt</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"white"</span>,</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">0.15</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">option =</span> <span class="st">"magma"</span>,</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">trans =</span> <span class="st">"sqrt"</span>,</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> comma,</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">"Pop. / sq mi"</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"NYC Population Density by NTA"</span>) <span class="sc">+</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>gg_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a>  top_carib_ntas,</span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> nta_caribbean_pop,</span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">reorder</span>(nta_label, nta_caribbean_pop),</span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">data_id =</span> nta_id_chr,</span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">tooltip =</span> tooltip_txt</span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col_interactive</span>(<span class="at">fill =</span> <span class="st">"#1f78b4"</span>) <span class="sc">+</span></span>
+<span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> comma) <span class="sc">+</span></span>
+<span id="cb14-50"><a href="#cb14-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb14-51"><a href="#cb14-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Top 10 NTAs by Caribbean-American Residents"</span>,</span>
+<span id="cb14-52"><a href="#cb14-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Caribbean-American Population"</span>,</span>
+<span id="cb14-53"><a href="#cb14-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb14-54"><a href="#cb14-54" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span>
+<span id="cb14-56"><a href="#cb14-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-57"><a href="#cb14-57" aria-hidden="true" tabindex="-1"></a>linked_vis <span class="ot">&lt;-</span> (gg_map <span class="sc">|</span> gg_bar) <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.15</span>, <span class="dv">1</span>))</span>
+<span id="cb14-58"><a href="#cb14-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-59"><a href="#cb14-59" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(</span>
+<span id="cb14-60"><a href="#cb14-60" aria-hidden="true" tabindex="-1"></a>  <span class="at">ggobj =</span> linked_vis,</span>
+<span id="cb14-61"><a href="#cb14-61" aria-hidden="true" tabindex="-1"></a>  <span class="at">width_svg =</span> <span class="dv">11</span>,</span>
+<span id="cb14-62"><a href="#cb14-62" aria-hidden="true" tabindex="-1"></a>  <span class="at">height_svg =</span> <span class="fl">5.5</span>,</span>
+<span id="cb14-63"><a href="#cb14-63" aria-hidden="true" tabindex="-1"></a>  <span class="at">options =</span> <span class="fu">list</span>(</span>
+<span id="cb14-64"><a href="#cb14-64" aria-hidden="true" tabindex="-1"></a>    <span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:#f39c12;stroke:#111111;stroke-width:1.2px;cursor:pointer;"</span>),</span>
+<span id="cb14-65"><a href="#cb14-65" aria-hidden="true" tabindex="-1"></a>    <span class="fu">opts_selection</span>(<span class="at">type =</span> <span class="st">"single"</span>, <span class="at">css =</span> <span class="st">"fill:#e74c3c;stroke:#111111;"</span>),</span>
+<span id="cb14-66"><a href="#cb14-66" aria-hidden="true" tabindex="-1"></a>    <span class="fu">opts_tooltip</span>(<span class="at">use_fill =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-67"><a href="#cb14-67" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="girafe html-widget html-fill-item" id="htmlwidget-bced8b0b96bf0487c55e" style="width:100%;height:464px;"></div>
@@ -3123,42 +3105,41 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>commercial_tracts <span class="ot">&lt;-</span> nyc_tracts_enriched <span class="sc">|&gt;</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total_bldg_sqft <span class="sc">&gt;</span> <span class="dv">0</span>, total_com_sqft <span class="sc">&gt;</span> total_res_sqft)</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>pop_in_commercial_tracts <span class="ot">&lt;-</span> <span class="fu">sum</span>(commercial_tracts<span class="sc">$</span>total_pop, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>commercial_tracts <span class="ot">&lt;-</span> nyc_tracts_enriched <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total_bldg_sqft <span class="sc">&gt;</span> <span class="dv">0</span>, total_com_sqft <span class="sc">&gt;</span> total_res_sqft)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>pop_in_commercial_tracts <span class="ot">&lt;-</span> <span class="fu">sum</span>(commercial_tracts<span class="sc">$</span>total_pop, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>Roughly <strong>647,175</strong> New Yorkers live in census tracts where commercial floor area (<code>comarea</code>) exceeds residential floor area (<code>resarea</code>).</p>
 <hr>
-</section>
 </section>
 <section id="welcomed-by-the-new-colossus-caribbean-american-communities-in-nyc-and-beyond-task-7" class="level2">
 <h2 class="anchored" data-anchor-id="welcomed-by-the-new-colossus-caribbean-american-communities-in-nyc-and-beyond-task-7">Welcomed by the New Colossus: Caribbean-American Communities in NYC and Beyond (Task 7)</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>top_cbsa_map_df <span class="ot">&lt;-</span> cbsa_df <span class="sc">|&gt;</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(caribbean_pop <span class="sc">&gt;</span> <span class="dv">0</span>, total_pop <span class="sc">&gt;=</span> <span class="dv">50000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(caribbean_pop)) <span class="sc">|&gt;</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">15</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">short_name =</span> <span class="fu">str_remove</span>(NAME, <span class="st">", .*"</span>))</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  top_cbsa_map_df,</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(<span class="at">x =</span> caribbean_pop, <span class="at">y =</span> <span class="fu">reorder</span>(short_name, caribbean_pop), <span class="at">fill =</span> caribbean_share)</span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> comma) <span class="sc">+</span></span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"plasma"</span>, <span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="fl">0.1</span>), <span class="at">name =</span> <span class="st">"Metro Share"</span>) <span class="sc">+</span></span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Top 15 U.S. Metro Areas by Caribbean-American Population"</span>,</span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"ACS "</span>, ACS_YEAR, <span class="st">" 5-Year Estimates"</span>),</span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Estimated Caribbean-American Residents"</span>,</span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>top_cbsa_map_df <span class="ot">&lt;-</span> cbsa_df <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(caribbean_pop <span class="sc">&gt;</span> <span class="dv">0</span>, total_pop <span class="sc">&gt;=</span> <span class="dv">50000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(caribbean_pop)) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">15</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">short_name =</span> <span class="fu">str_remove</span>(NAME, <span class="st">", .*"</span>))</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  top_cbsa_map_df,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(<span class="at">x =</span> caribbean_pop, <span class="at">y =</span> <span class="fu">reorder</span>(short_name, caribbean_pop), <span class="at">fill =</span> caribbean_share)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> comma) <span class="sc">+</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"plasma"</span>, <span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="fl">0.1</span>), <span class="at">name =</span> <span class="st">"Metro Share"</span>) <span class="sc">+</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Top 15 U.S. Metro Areas by Caribbean-American Population"</span>,</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"ACS "</span>, ACS_YEAR, <span class="st">" 5-Year Estimates"</span>),</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Estimated Caribbean-American Residents"</span>,</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -3171,18 +3152,18 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nta_plot_df) <span class="sc">+</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> nta_caribbean_share), <span class="at">color =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">option =</span> <span class="st">"cividis"</span>,</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="fl">0.1</span>),</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">"Caribbean Share"</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Caribbean-American Population Share Across NYC NTAs"</span>,</span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Strongest concentrations span central and eastern Brooklyn and parts of Queens"</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nta_plot_df) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> nta_caribbean_share), <span class="at">color =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">option =</span> <span class="st">"cividis"</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">percent_format</span>(<span class="at">accuracy =</span> <span class="fl">0.1</span>),</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">"Caribbean Share"</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Caribbean-American Population Share Across NYC NTAs"</span>,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Strongest concentrations span central and eastern Brooklyn and parts of Queens"</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>(<span class="at">base_size =</span> <span class="dv">11</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -3196,6 +3177,27 @@ window.Quarto = {
 <p>Historically, Caribbean migration to New York accelerated in the mid-twentieth century and expanded sharply following the Immigration and Nationality Act of 1965, as families, students, nurses, tradespeople, and small-business owners built dense kinship and civic networks. Rather than clustering in high-rise office corridors, Caribbean-American communities in New York have overwhelmingly rooted themselves in residential neighborhoods made up of multi-family walk-ups, rowhouses, and lively commercial avenues—settings well suited to multi-generational households and local commerce, even as rising housing costs and rent burdens challenge long-term affordability.</p>
 <p>Beyond New York, Caribbean-American communities form major anchors across <strong>Miami-Fort Lauderdale-West Palm Beach, FL Metro Area</strong>, South Florida, Boston, and other major U.S. metro areas. In <strong>Miami-Fort Lauderdale-West Palm Beach, FL Metro Area</strong>, Caribbean-Americans make up <strong>19.06%</strong> of the metro population (1,190,981 residents), while the top five non-NYC metro areas by share together hold <strong>1,568,308</strong> Caribbean-American residents (<strong>23.1%</strong> of the U.S. total). From Brooklyn’s bustling avenues to sunnier hubs further south, Caribbean-Americans remain central to how American cities grow, trade, and celebrate community.</p>
 <hr>
+<div class="callout callout-style-default callout-note callout-titled" title="AI Usage Statement">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>AI Usage Statement
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>AI assistance (Gemini) was utilized during the development of this project in the following capacities:</p>
+<ul>
+<li><strong>Debugging &amp; Error Resolution:</strong> Used to interpret R error messages, troubleshoot code syntax, and resolve knitting issues within R Markdown.</li>
+<li><strong>Code Optimization:</strong> Consulted for advice on improving code efficiency, streamlining data manipulation steps, and refining output formatting.</li>
+<li><strong>Analytical Guidance &amp; Problem-Solving:</strong> Used as a sounding board to brainstorm logical approaches for structuring data interpretations and organizing analytical findings.</li>
+</ul>
+</div>
+</div>
+</div>
 
 
 </section>
