@@ -507,6 +507,45 @@ top_units_nta |>
 ```
 
 Similarly, looking at overall housing supply (shown in the Table above) shows that the neighborhoods with the most residential units, such as Upper East Side–Lenox Hill–Roosevelt Island (60,305 units) and Upper West Side (Central) (57,297 units), are heavily concentrated in Manhattan yet house relatively small Caribbean-American populations (roughly 1,000 to 3,100 residents, or under 5% of their totals). This reinforces that Caribbean-American settlement in New York City is not simply driven by where the largest volume of apartments exists, pointing instead toward distinct neighborhood clustering elsewhere in the outer boroughs.
+```{r}
+nyc_nta_full |>
+  sf::st_drop_geometry() |>
+  arrange(desc(nta_max_floors)) |>
+  slice_head(n = 8) |>
+  select(
+    nta_code = all_of(nta_id_col),
+    nta_name = all_of(nta_name_col),
+    nta_max_floors,
+    nta_p90_floors,
+    nta_total_pop
+  ) |>
+  gt() |>
+  tab_header(
+    title = "NYC Neighborhoods with the Tallest Buildings",
+    subtitle = "Maximum and 90th-percentile floor counts from PLUTO (numfloors)"
+  ) |>
+  cols_label(
+    nta_code = "NTA Code",
+    nta_name = "Neighborhood (NTA)",
+    nta_max_floors = "Max Floors",
+    nta_p90_floors = "90th Pct. Floors",
+    nta_total_pop = "Population"
+  ) |>
+  fmt_number(columns = c(nta_max_floors, nta_p90_floors), decimals = 1) |>
+  fmt_number(columns = nta_total_pop, decimals = 0)
+```
+Finally, looking at building height in Q8 helps round out this structural baseline: the tallest buildings reach `r max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors, na.rm = TRUE)` floors in `r sf::st_drop_geometry(nyc_nta_full)[[nta_name_col]][which.max(sf::st_drop_geometry(nyc_nta_full)$nta_max_floors)]`, showing how vertical high-rise construction contrasts with lower-scale housing stock across the city before we focus directly on Caribbean-American population shares, densities, and neighborhood clusters.
+
+```{r}
+commercial_tracts <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  filter(total_bldg_sqft > 0, total_com_sqft > total_res_sqft)
+
+pop_in_commercial_tracts <- sum(commercial_tracts$total_pop, na.rm = TRUE)
+```
+
+Roughly **`r comma(pop_in_commercial_tracts)`** New Yorkers live in census tracts where commercial floor area (`comarea`) exceeds residential floor area (`resarea`).
+
 
 ```{r}
 #| label: q3-density-comparison
@@ -524,6 +563,32 @@ top_density_unit <- nyc_tracts_enriched |>
 ```
 
 Density metrics reveals that the highest density per residential square foot is tract **`r top_density_sqft$bct2020`** (`r top_density_sqft$NAME.x`) at **`r number(top_density_sqft$pop_per_res_sqft, accuracy = 0.001)`** residents per residential sq. ft., while residents per residential unit peaks in tract **`r top_density_unit$bct2020`** (`r top_density_unit$NAME.x`) at **`r number(top_density_unit$pop_per_res_unit, accuracy = 0.01)`** residents per unit. This distinction matters for our demographic analysis because high density can reflect either small living spaces or larger household sizes, giving us a clearer lens for interpreting residential crowding when we examine outer-borough Caribbean-American communities. Changing from floor area to units shifts the top spot toward tracts with larger average household sizes.
+
+```{r}
+housing_cor_df <- nyc_tracts_enriched |>
+  sf::st_drop_geometry() |>
+  filter(total_pop > 0, total_res_sqft > 0, total_res_units > 0)
+
+r_units <- cor(housing_cor_df$total_pop, housing_cor_df$total_res_units)
+r_sqft <- cor(housing_cor_df$total_pop, housing_cor_df$total_res_sqft)
+
+set.seed(9750)
+housing_cor_df |>
+  slice_sample(n = min(1500, nrow(housing_cor_df))) |>
+  ggplot(aes(x = total_res_units, y = total_pop)) +
+  geom_point(alpha = 0.35, color = "#1f618d") +
+  geom_smooth(method = "loess", se = FALSE, color = "#c0392b", linewidth = 1.1) +
+  scale_x_continuous(labels = comma) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "NYC Tract Population vs. Residential Units",
+    subtitle = paste0("Pearson r = ", round(r_units, 2), " (with residential sq. ft. r = ", round(r_sqft, 2), ")"),
+    x = "Total Residential Units (PLUTO)",
+    y = "Total Tract Population (ACS-5)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+While population scales positively with residential units ($r = `r round(r_units, 2)`$) and residential square footage ($r = `r round(r_sqft, 2)`$), the spread widens at higher unit counts due to differences in household size and building types.
 
 ### Q4: Top 5 Non-NYC Metro Areas by Share of Caribbean-American Population
 
@@ -718,17 +783,13 @@ Nationwide, **`r comma(us_carib_total)`** residents report Caribbean ancestry; N
 ### Q7: Population vs. Housing Stock Across NYC Tracts (Linear vs. Non-Linear)
 
 ```{r}
-#| label: q7-correlations
 housing_cor_df <- nyc_tracts_enriched |>
   sf::st_drop_geometry() |>
   filter(total_pop > 0, total_res_sqft > 0, total_res_units > 0)
 
 r_units <- cor(housing_cor_df$total_pop, housing_cor_df$total_res_units)
 r_sqft <- cor(housing_cor_df$total_pop, housing_cor_df$total_res_sqft)
-```
 
-```{r}
-#| label: q7-plot-pop-vs-housing
 set.seed(9750)
 housing_cor_df |>
   slice_sample(n = min(1500, nrow(housing_cor_df))) |>
