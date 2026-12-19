@@ -1,0 +1,475 @@
+---
+title: "How Do Data Centers Affect Utility Prices?"
+subtitle: "An Analysis Of The Changes "
+author: "Bernard Blaise"
+date: today
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+    toc: true
+    toc-depth: 3
+    theme: cosmo
+    embed-resources: false
+execute:
+  warning: false
+  message: false
+---
+## Motivation for 
+
+## Data
+
+```{r}
+# Data processing
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(rvest)
+library(stringr)
+library(gt)
+library(plotly)
+
+
+# Web Scraping information from the EIA website and performing data preparation for analysis.
+eia_url    <- "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?+t=epmt_5_6_a"
+cache_file <- "eia_state_prices.csv"
+
+if (file.exists(cache_file)) {
+  prices <- read.csv(cache_file, check.names = FALSE)     # reuse the saved scrape so rendering works offline
+} else {
+  page   <- read_html(eia_url)
+  tables <- html_table(page, header = FALSE, fill = TRUE)
+
+  # Find the data table: the one whose first column contains "Ohio"
+  raw <- tables[[which(sapply(tables, \(t) any(t[[1]] == "Ohio")))[1]]]
+
+  # Month labels come from the table title, e.g. "by State, September 2026 and 2025"
+  m <- str_match(html_text2(page), "by State, ([A-Za-z]+) ([0-9]{4}) and ([0-9]{4})")
+  month_name <- m[2]; year_now <- m[3]; year_prev <- m[4]
+
+  names(raw) <- c("area",
+                  paste(rep(c("Residential", "Commercial", "Industrial",
+                              "Transportation", "All sectors"), each = 2),
+                        c("now", "prev"), sep = "|"))
+
+  prices <- raw |>
+    mutate(across(-area, ~ suppressWarnings(as.numeric(.x)))) |>   
+    filter(!if_all(-area, is.na)) |>                                
+    pivot_longer(-area, names_to = c("sector", "when"), names_sep = "\\|",
+                 values_to = "cents_kwh") |>
+    mutate(period = ifelse(when == "now",
+                           paste(month_name, year_now), paste(month_name, year_prev)))
+
+  write.csv(prices, cache_file, row.names = FALSE)
+}
+
+head(prices)
+
+# I pulled all of the local files that could not be scraped, manually cleaned and consolidated them into one excel with all the information needed for this project.  
+f     <- "datacenter_utility_impacts.xlsx"
+hubs  <- read_excel(f, "hub_overview")
+elec  <- read_excel(f, "electricity_panel")
+queue <- read_excel(f, "interconnection_queue")
+water <- read_excel(f, "water_rates")
+gas   <- read_excel(f, "natural_gas_panel")
+
+theme_set(theme_minimal(base_size = 12))
+```
+
+
+```{r}
+# Creating a table listing our all the data centers observed
+fmt_years <- function(x) {
+  if (is.na(x) || x == "") return("\u2014")
+  yrs <- sort(as.integer(strsplit(as.character(x), ";")[[1]]))
+  if (length(yrs) == 1) as.character(yrs)
+  else if (all(diff(yrs) == 1)) paste0(min(yrs), "\u2013", max(yrs))
+  else paste(yrs, collapse = ", ")
+}
+
+region_cols <- c("Central Ohio"       = "#1F4E79",
+                 "Northern Virginia"  = "#C0504D",
+                 "Chicago Suburbs"    = "#2E7D32")
+
+hub_links <- c(
+  "Google New Albany" =
+    "https://www.datacenters.com/google-new-albany-oh",
+  "Meta New Albany" =
+    "https://www.datacenters.com/facebook-new-albany-ohio",
+  "QTS Ashburn" =
+    "https://www.datacenters.com/qts-ashburn-broderick",
+  "CyrusOne NVA9-NVA11" =
+    "https://www.datacenters.com/cyrusone-nva9-northern-virginia",
+  "Digital Realty T5@Chicago III (Rolling Meadows)" =
+    "https://www.datacenters.com/digital-realty-digital-realty-rolling-meadows-campus"
+)
+
+tbl_df <- hubs |>
+  transmute(
+    data_center  = sprintf('<a href="%s" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">%s</a>',
+                           hub_links[hub_name], hub_name),
+    region       = region,
+    constr       = ifelse(is.na(build_window_start), "No", "Yes"),
+    constr_years = ifelse(is.na(build_window_start), "\u2014",
+                   ifelse(build_window_start == build_window_end,
+                          as.character(build_window_start),
+                          paste0(build_window_start, "\u2013", build_window_end))),
+    exp          = ifelse(is.na(expansion_years) | expansion_years == "", "No", "Yes"),
+    exp_years    = vapply(expansion_years, fmt_years, character(1))
+  )
+
+tbl <- tbl_df |>
+  gt() |>
+  fmt_markdown(columns = data_center) |>
+  tab_header(title = md("**Data Centers Studied**")) |>
+  tab_spanner(label = "Construction", columns = c(constr, constr_years)) |>
+  tab_spanner(label = "Expansion",    columns = c(exp, exp_years)) |>
+  cols_label(data_center = "Data center", region = "Region",
+             constr = "Listed", constr_years = "Years",
+             exp = "Listed",    exp_years = "Years") |>
+  cols_align("left",   columns = c(data_center, region)) |>
+  cols_align("center", columns = c(constr, constr_years, exp, exp_years)) |>
+  tab_style(style = cell_text(weight = "bold", v_align = "middle"),
+            locations = list(cells_column_labels(), cells_column_spanners())) |>
+  opt_align_table_header("left") |>
+  tab_options(table.font.size = px(14))
+
+for (r in names(region_cols)) {
+  tbl <- tbl |>
+    tab_style(style = cell_text(color = region_cols[[r]], weight = "bold"),
+              locations = cells_body(columns = region, rows = region == r))
+}
+
+tbl
+```
+
+```{r}
+# Charting out expansion cost allocation of each data center and their percentages.
+exp_df <- queue |>
+  filter(hub_name %in% hubs$hub_name) |>
+  group_by(hub_name) |>
+  summarise(paid    = sum(grid_expansion_paid_by_dc_usd_m),
+            shifted = sum(grid_expansion_shifted_usd_m)) |>
+  mutate(hub_label = vapply(hub_name, function(x)
+           paste(strwrap(x, 22), collapse = "<br>"), character(1)))
+
+fund_cols <- c("Paid by data centers"  = "#FFF3A3",   
+               "Shifted to ratepayers" = "#E8B900")   
+
+# Bar graph Creation
+bar_long <- exp_df |>
+  tidyr::pivot_longer(c(paid, shifted), names_to = "funding", values_to = "usd_m") |>
+  mutate(funding = recode(funding,
+                          paid    = "Paid by data centers",
+                          shifted = "Shifted to ratepayers"),
+         usd_b = usd_m / 1000)
+
+bar_fig <- plot_ly(bar_long, x = ~hub_label, y = ~usd_b, color = ~funding,
+                   colors = fund_cols, type = "bar",
+                   text = ~paste0("$", formatC(usd_b, format = "f", digits = 2), "B"),
+                   textposition = "outside",
+                   marker = list(line = list(color = "grey40", width = 0.5)),
+                   hovertemplate = "%{x}<br>%{fullData.name}: $%{y:.2f}B<extra></extra>") |>
+  layout(barmode = "group",
+         title = "Constrained Grid Expansion Costs ($ Billions)",
+         xaxis = list(title = ""),
+         yaxis = list(title = "Billions of Dollars", tickprefix = "$"),
+         legend = list(orientation = "h", y = -0.2))
+
+# Also creating five pie charts depicting the percentage of contributions
+pie_fig <- plot_ly()
+for (i in seq_len(nrow(exp_df))) {
+  r <- exp_df[i, ]
+  pie_fig <- pie_fig |>
+    add_pie(labels = names(fund_cols),
+            values = c(r$paid, r$shifted),
+            title  = r$hub_label,
+            domain = list(row = (i - 1) %/% 3, column = (i - 1) %% 3),
+            sort = FALSE,
+            textinfo = "percent",
+            marker = list(colors = unname(fund_cols),
+                          line = list(color = "grey40", width = 1)),
+            hovertemplate = paste0(r$hub_name,
+              "<br>%{label}<br>%{percent}<br>$%{value:,.1f}M<extra></extra>"),
+            showlegend = (i == 1))
+}
+pie_fig <- pie_fig |>
+  layout(title = "Share of Grid Expansion Cost by Data Center",
+         grid = list(rows = 2, columns = 3),
+         legend = list(orientation = "h", y = -0.05),
+         height = 650)
+# Then using the panel-tabset function/feature I combine the two graphing styles to make a dashboard
+```
+
+::: {.panel-tabset}
+
+## Bar graph
+
+```{r}
+bar_fig
+```
+
+## Pie charts
+
+```{r}
+pie_fig
+```
+
+:::
+
+```{r}
+#| label: water-fn
+water_plot <- function(reg) {
+  water |>
+    filter(customer_class == "commercial", region == reg) |>
+    inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
+    filter(year == peak_spike_year) |>
+    pivot_longer(c(baseline_rate_usd_kgal, rate_usd_kgal),
+                 names_to = "schedule", values_to = "rate") |>
+    mutate(schedule = recode(schedule,
+             baseline_rate_usd_kgal = "Old rate ($/kgal)",
+             rate_usd_kgal          = "New rate ($/kgal)")) |>
+    ggplot(aes(reorder(tier_label, tier_order), rate, fill = schedule)) +
+    geom_col(position = "dodge") +
+    facet_wrap(~hub_name) +
+    scale_fill_manual(values = c("Old rate ($/kgal)" = "#9DC3E6",
+                                 "New rate ($/kgal)" = "#1F4E79")) +
+    scale_y_continuous(labels = dollar_format()) +
+    labs(title = paste("Commercial Water Rate by Tier:", reg),
+         x = "Tier (kgal/month)", y = "Rate ($ per kgal)", fill = NULL)
+}
+
+#| label: water-data
+water_long <- water |>
+  filter(customer_class == "commercial") |>
+  inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
+  filter(year == peak_spike_year) |>
+  pivot_longer(c(baseline_rate_usd_kgal, rate_usd_kgal),
+               names_to = "schedule", values_to = "rate") |>
+  mutate(schedule = recode(schedule,
+           baseline_rate_usd_kgal = "Old rate",
+           rate_usd_kgal          = "New rate")) |>
+  select(region, hub_name, tier_label, tier_order, schedule, rate)
+
+ojs_define(water_data = water_long)
+```
+
+```{ojs}
+//| echo: true
+//| code-fold: true
+//| code-summary: "Show code"
+
+data = transpose(water_data)
+regions = [...new Set(data.map(d => d.region))].sort()
+tiers = ["0-10", "10-25", "25-50", "50-100", "Over 100"]
+
+viewof region = Inputs.select(regions, {label: "Region"})
+
+filtered = data.filter(d => d.region === region)
+nHubs = new Set(filtered.map(d => d.hub_name)).size
+
+Plot.plot({
+  title: `Commercial Water Rate by Tier: ${region}`,
+  width: 800,
+  height: 240 * nHubs + 90,
+  marginBottom: 50,
+  marginLeft: 70,
+  fx: {domain: tiers, label: "Tier (kgal/month)"},
+  x: {axis: null, domain: ["Old rate", "New rate"]},
+  y: {label: "Rate ($ per kgal)", tickFormat: "$.2f", grid: true},
+  color: {legend: true, domain: ["Old rate", "New rate"], range: ["#9DC3E6", "#1F4E79"]},
+  marks: [
+    Plot.barY(filtered, {
+      fx: "tier_label", x: "schedule", y: "rate", fill: "schedule",
+      fy: "hub_name",
+      tip: true
+    }),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+```{r}
+# Tracking gas prices in the local area of each data center
+library(plotly)
+
+hub_cols <- c("Google New Albany" = "#4285F4",
+              "Meta New Albany" = "#7B3FA0",
+              "QTS Ashburn" = "#C0504D",
+              "CyrusOne NVA9-NVA11" = "#F28E2B",
+              "Digital Realty T5@Chicago III (Rolling Meadows)" = "#59A14F")
+
+gas_plot_df <- gas |>
+  filter(period != "2026-YTD")
+
+plot_ly(gas_plot_df,
+        x = ~year_num, y = ~citygate_usd_mmbtu,
+        color = ~region_or_hub, colors = hub_cols,
+        type = "scatter", mode = "lines+markers",
+        line = list(width = 2.5), marker = list(size = 7),
+        hovertemplate = "<b>%{fullData.name}</b><br>Year: %{x}<br>Price: $%{y:.2f} per MMBtu<extra></extra>") |>
+  layout(title = list(text = "<b>Citygate Natural Gas Price by Data Center</b>", x = 0),
+         xaxis = list(title = "Year", dtick = 1),
+         yaxis = list(title = "$ per MMBtu", tickprefix = "$"),
+         hovermode = "closest",
+         legend = list(title = list(text = ""), orientation = "h", y = -0.25))
+```
+
+
+```{r}
+#| label: model-data
+library(dplyr); library(tidyr); library(ggplot2); library(scales); library(ranger)
+set.seed(9750)
+
+model_df <- elec |>
+  filter(scope == "hub", period_type == "annual") |>   # 5 data centers x 2015-2025 = 55 rows
+  transmute(year_num,
+            hub_name,
+            build_phase = factor(build_phase),
+            pjm_clearing_usd_mw_day,
+            wholesale_avg_usd_mwh,
+            res_dc_share_pct,
+            retail_res_cents_kwh) |>
+  arrange(year_num, hub_name)
+
+theme_report <- theme_minimal(base_size = 13) +
+  theme(plot.title.position = "plot",
+        plot.title    = element_text(face = "bold", size = 15),
+        plot.subtitle = element_text(colour = "grey30", margin = margin(b = 10)),
+        panel.grid.minor   = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text    = element_text(face = "bold"),
+        legend.position = "top")
+
+rmse <- function(actual, pred) sqrt(mean((actual - pred)^2))
+```
+
+```{r}
+#| label: rf-simple
+f <- retail_res_cents_kwh ~ build_phase + pjm_clearing_usd_mw_day +
+       wholesale_avg_usd_mwh + res_dc_share_pct + year_num
+
+train <- filter(model_df, year_num <= 2022)
+test  <- filter(model_df, year_num >= 2023)
+
+rf_fit <- ranger(f, data = train, num.trees = 500, importance = "permutation")
+lm_fit <- lm(f, data = train)
+
+test <- test |>
+  mutate(pred_rf = predict(rf_fit, test)$predictions,
+         pred_lm = predict(lm_fit, test))
+```
+
+### Model comparison
+
+```{r}
+#| label: rf-table
+tibble(Model = c("Random forest", "Linear regression"),
+       `Test RMSE (cents/kWh)` = c(rmse(test$retail_res_cents_kwh, test$pred_rf),
+                                   rmse(test$retail_res_cents_kwh, test$pred_lm)),
+       `Test MAE (cents/kWh)`  = c(mean(abs(test$retail_res_cents_kwh - test$pred_rf)),
+                                   mean(abs(test$retail_res_cents_kwh - test$pred_lm)))) |>
+  knitr::kable(digits = 2)
+```
+
+### Actual vs. predicted prices
+
+```{r}
+#| label: rf-actual-vs-pred
+test_long <- test |>
+  select(year_num, hub_name, `Random forest` = pred_rf, `Linear regression` = pred_lm) |>
+  pivot_longer(c(`Random forest`, `Linear regression`),
+               names_to = "model", values_to = "pred")
+
+cols <- c("Actual" = "grey20", "Random forest" = "#C0504D", "Linear regression" = "#1F4E79")
+
+actual_df <- model_df |>
+  transmute(year_num, hub_name, model = "Actual", value = retail_res_cents_kwh)
+pred_df <- test_long |>
+  transmute(year_num, hub_name, model, value = pred)
+plot_df <- bind_rows(actual_df, pred_df) |>
+  mutate(model = factor(model, levels = names(cols)),
+         panel = recode(hub_name,
+                        "Digital Realty T5@Chicago III (Rolling Meadows)" = "Digital Realty"),
+         tip = sprintf("%s<br>%s<br>Year: %d<br>%.2f cents/kWh",
+                       hub_name, model, year_num, value))
+
+rng <- range(plot_df$value) + c(-0.4, 0.4)
+shade <- tibble(xmin = 2022.5, xmax = 2025.5, ymin = rng[1], ymax = rng[2])
+
+p <- ggplot(plot_df, aes(year_num, value, colour = model, group = model)) +
+  geom_rect(data = shade, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            inherit.aes = FALSE, fill = "grey85", alpha = 0.6) +
+  geom_line(linewidth = 0.9) +
+  geom_point(aes(text = tip), size = 2) +
+  facet_wrap(~panel, ncol = 3, labeller = label_wrap_gen(22)) +
+  scale_colour_manual(values = cols) +
+  scale_x_continuous(breaks = seq(2015, 2025, 2)) +
+  labs(x = NULL, y = "Cents per kWh", colour = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold"))
+
+sub <- sprintf("Trained on 2015\u20132022; shaded years (2023\u20132025) are held out. Test RMSE: random forest %.2f, linear %.2f cents/kWh",
+               rmse(test$retail_res_cents_kwh, test$pred_rf),
+               rmse(test$retail_res_cents_kwh, test$pred_lm))
+
+ggplotly(p, tooltip = "text", height = 560) |>
+  layout(title = list(text = paste0("<b>Residential Electricity Price: Actual vs. Predicted</b><br><sup>", sub, "</sup>"),
+                      x = 0, xanchor = "left"),
+         legend = list(orientation = "h", x = 0, y = -0.12),
+         margin = list(t = 90))
+```
+
+## Scraped Data: Current State Electricity Prices (EIA)
+
+To ground the analysis in current data, we scrape EIA's Electric Power Monthly Table 5.6.A (average retail electricity prices by state and sector) directly from its web page.
+
+```{r}
+#| label: scrape-prep
+focus <- c("Ohio", "Virginia", "Illinois", "U.S. Total")
+
+res <- prices |>
+  filter(sector == "Residential", area %in% focus, !is.na(cents_kwh)) |>
+  mutate(area = factor(area, levels = focus))
+
+periods <- res |> distinct(when, period) |> arrange(desc(when))   # "prev" then "now"
+now_label  <- periods$period[periods$when == "now"]
+prev_label <- periods$period[periods$when == "prev"]
+
+res_wide <- res |>
+  select(area, when, cents_kwh) |>
+  pivot_wider(names_from = when, values_from = cents_kwh) |>
+  mutate(change    = now - prev,
+         pct_change = (now / prev - 1) * 100)
+
+#| label: scrape-table
+res_wide |>
+  select(State = area,
+         !!prev_label := prev, !!now_label := now,
+         `Change (cents)` = change, `Change (%)` = pct_change) |>
+  knitr::kable(digits = 2,
+               caption = "Average residential electricity price (cents per kWh), scraped from EIA Table 5.6.A")
+```
+
+```{r}
+#| label: scrape-plot
+library(ggplot2)
+
+res |>
+  mutate(period = factor(period, levels = c(prev_label, now_label))) |>
+  ggplot(aes(area, cents_kwh, fill = period)) +
+  geom_col(position = "dodge", colour = "grey35", width = 0.7) +
+  geom_text(aes(label = sprintf("%.2f", cents_kwh)),
+            position = position_dodge(width = 0.7), vjust = -0.4, size = 3.8) +
+  scale_fill_manual(values = setNames(c("#FFF3A3", "#E8B900"), c(prev_label, now_label))) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Residential Electricity Price: Latest Month vs. a Year Earlier",
+       x = NULL, y = "Cents per kWh", fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title.position = "plot", plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        legend.position = "top")
+```
