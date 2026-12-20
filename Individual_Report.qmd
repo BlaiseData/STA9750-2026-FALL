@@ -33,7 +33,7 @@ One of the most fundamentally important concepts in economics relevant to this o
 
 ## Data and Methodology
 
-To observe the effects data centers have on local prices, we have to gather a reasonable sample size of data centers that fit a certain criteria (so not necessarily a *completely* random sample set). I purposefully chose 5 data centers that were in localized regions whose data were present in all databases that record the required data. These data centers had to have been either constructed or expanded between the years of 2015 and 2025. The construction/expansion had to be completed by 2025. Why? To make sure that any effects had time to show up in the numbers. These data centers are: Google New Albany, Meta New Albany, QTS Ashburn, CyrusOne NVA9–NVA11, and Digital Realty T5@Chicago III (Rolling Meadows).In the case where 2 data center are in the same region, we were able to separate the affects each center had by filtering for zip code on excel.
+To observe the effects data centers have on local prices, we have to gather a reasonable sample size of data centers that fit a certain criteria (so not necessarily a *completely* random sample set). I purposefully chose 5 data centers that were in localized regions whose data were present in all databases that record the required data. These data centers had to have been either constructed or expanded between the years of 2015 and 2025. The construction/expansion had to be completed by 2025. Why? To make sure that any effects had time to show up in the numbers. These data centers are: Google New Albany, Meta New Albany, QTS Ashburn, CyrusOne NVA9–NVA11, and Digital Realty T5@Chicago III (Rolling Meadows).In the case where 2 data center are in the same region, we were able to separate the affects each center had by filtering for zip code on excel when possible (some reports don't distinguish between zip codes).
 
 ```{r}
 #| output: false
@@ -47,6 +47,7 @@ library(rvest)
 library(stringr)
 library(gt)
 library(plotly)
+library(ranger)
 
 
 # Web Scraping information from the EIA website and performing data preparation for analysis.
@@ -260,7 +261,7 @@ Many water utilities charge on a **tiered** schedule. The more water a customer 
 :::
 
 ```{r}
-# Creating multiple water charts seperating the data by region, tracking the tiers and their old rates and new rates.
+# Creating multiple water charts separating the data by region, tracking the tiers and their old rates and new rates.
 water_long <- water |>
   filter(customer_class == "commercial") |>
   inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
@@ -353,14 +354,14 @@ plot_ly(gas_region_df,
          legend = list(title = list(text = ""), orientation = "h", y = -0.25))
 ```
 
-Natural gas prices grew at a steady yearly rate (CAGR) of roughly 7% to 9% at every data center, with CyrusOne NVA9–NVA11 highest at 8.8% and Google New Albany lowest at 7.1%. QTS Ashburn (8.3%) and Meta New Albany (7.9%) fall in the upper middle, and Digital Realty T5@Chicago III (7.6%) sits just above Google. But when you look at the years each data center was constructed, a notable steap increase is seen 
+From 2015 to 2025, citygate natural gas prices grew at a compound annual rate (CAGR) of 8.6% in Northern Virginia, the highest of the three regions, while Central Ohio and the Chicago Suburbs matched at a slightly slower 7.6%. Because all three regions followed a similar pace, the long-term rise looks like a broad market trend rather than something unique to one hub. Looking closer at construction windows reveals sharper short-term jumps, such as in Central Ohio from 2018 to 2020 (while Google and Meta were building), when average year-over-year prices rose 11.86% compared to just 5.2% between 2015 and 2018. 
 
-Unlike electricity and water, there is no centralized database that tracks pipeline upgrade cost allocation. Meaning we can not link these price increases directly to the construction and expansion of these data Centers So while upstream gas consumption remains high within these regions, there is currently no empirical proof that this indirect demand has directly increased residential piped gas bills.
+However, unlike electricity and water, there is no centralized database tracking pipeline upgrade cost allocation, making it impossible to tie these increases directly to data center construction and expansion. So, while upstream gas demand remains high in these regions, there is currently no direct proof that this indirect consumption has raised residential piped gas bills.
 
+### Predictive Modeling Electricity Prices
 
 ```{r}
-#| label: model-data
-library(dplyr); library(tidyr); library(ggplot2); library(scales); library(ranger)
+# Preparing the modeling dataset (5 data centers x 2015-2025)
 set.seed(9750)
 
 model_df <- elec |>
@@ -384,10 +385,8 @@ theme_report <- theme_minimal(base_size = 13) +
         legend.position = "top")
 
 rmse <- function(actual, pred) sqrt(mean((actual - pred)^2))
-```
 
-```{r}
-#| label: rf-simple
+# Build a random forest and a linear regression to predict residential electricity prices, training on 2015-2022 and testing on 2023-2025
 f <- retail_res_cents_kwh ~ build_phase + pjm_clearing_usd_mw_day +
        wholesale_avg_usd_mwh + res_dc_share_pct + year_num
 
@@ -400,12 +399,8 @@ lm_fit <- lm(f, data = train)
 test <- test |>
   mutate(pred_rf = predict(rf_fit, test)$predictions,
          pred_lm = predict(lm_fit, test))
-```
 
-### Predictive Modeling Electricity Prices
-
-```{r}
-#| label: rf-table
+# Creating Comparison Table
 tibble(Model = c("Random forest", "Linear regression"),
        `Test RMSE (cents/kWh)` = c(rmse(test$retail_res_cents_kwh, test$pred_rf),
                                    rmse(test$retail_res_cents_kwh, test$pred_lm)),
@@ -415,7 +410,7 @@ tibble(Model = c("Random forest", "Linear regression"),
 ```
 
 ```{r}
-#| label: rf-actual-vs-pred
+# Plot actual prices against the random forest and linear regression predictions for each data center, shading the 2023-2025 test years the models did not train on.
 test_long <- test |>
   select(year_num, hub_name, `Random forest` = pred_rf, `Linear regression` = pred_lm) |>
   pivot_longer(c(`Random forest`, `Linear regression`),
@@ -466,7 +461,7 @@ ggplotly(p, tooltip = "text", height = 560) |>
 The data we used ends at 2025, but what are local ratepayers paying now in 2026? Here we pulled 
 
 ```{r}
-#| label: scrape-prep
+# Keep only the residential prices for Ohio, Virginia, Illinois, and the U.S. total, and figure out the latest month and the same month a year earlier 
 focus <- c("Ohio", "Virginia", "Illinois", "U.S. Total")
 
 res <- prices |>
@@ -483,7 +478,7 @@ res_wide <- res |>
   mutate(change    = now - prev,
          pct_change = (now / prev - 1) * 100)
 
-#| label: scrape-table
+# Create the table
 res_wide |>
   select(State = area,
          !!prev_label := prev, !!now_label := now,
@@ -493,6 +488,7 @@ res_wide |>
 ```
 
 ```{r}
+# Plot the latest month against the same month a year earlier for each state and the U.S. total.
 res |>
   mutate(period = factor(period, levels = c(prev_label, now_label))) |>
   ggplot(aes(area, cents_kwh, fill = period)) +
@@ -515,18 +511,3 @@ res |>
 ##Limitations and Future Research
 
 ## Conlusion
-```{r}
-library(readxl); library(dplyr)
-
-f   <- "C:/Users/Berna/OneDrive/Documents/STA9750-2026-FALL/datacenter_utility_impacts.xlsx"
-gas <- read_excel(f, "natural_gas_panel")
-gas |>
-  filter(period != "2026-YTD") |>
-  arrange(region_or_hub, year_num) |>
-  group_by(region_or_hub) |>
-  mutate(yoy = (citygate_usd_mmbtu / lag(citygate_usd_mmbtu) - 1) * 100) |>
-  summarise(`Avg. yearly increase (%)` = mean(yoy, na.rm = TRUE),
-            `CAGR (%)` = ((last(citygate_usd_mmbtu) / first(citygate_usd_mmbtu))^(1 / (n() - 1)) - 1) * 100) |>
-  rename(`Data center` = region_or_hub) |>
-  knitr::kable(digits = 1)
-```
