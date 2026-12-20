@@ -1,6 +1,6 @@
 ---
 title: "How Do Data Centers Affect Utility Prices?"
-subtitle: "An Analysis Of The Changes "
+subtitle: "An Analysis Of Data Center Driven Price Changes"
 author: "Bernard Blaise"
 date: today
 format:
@@ -14,12 +14,29 @@ format:
 execute:
   warning: false
   message: false
+resources:
+  - EIA_and_Localized_Consolidated_Data.xlsx
 ---
-## Motivation for 
+## Why Research This?
 
-## Data
+In a time of rapid growth in AI, one of the topics being discussed is how this industrial expansion in the tech industry will affect the lives of civilians. One specific aspect of these expansions is the focus on increasing the supply of data centers. Across the internet, radio, and TV, public discourse is occurring on whether the expansion of these data centers is a net negative or positive for society. But in order to even begin weighing the pros and cons, we must concretely prove there are effects to begin with. This study aims to observe the economic impacts of data centers on local communities, henceforth the overarching question:
+
+::: {.callout-note title="Overarching Question"}
+"When a large data center opens in a county, what happens to local utility prices, employment, real estate, and tax revenue?"
+:::
+
+One of the most fundamentally important concepts in economics relevant to this overarching question is consumption: household spending on goods and services. This includes personal expenditures on services like electricity, gas, and water. This is an important item to track because, simply put, the higher the expenses, the lower the residual income households have, directly defining a positive or negative. And this is precisely what this report will cover, creating the smaller contributory question of:
+
+::: {.callout-note title="Small Question"}
+"How do data centers affect utility prices?"
+:::
+
+## Data and Methodology
+
+To observe the effects data centers have on local prices, we have to gather a reasonable sample size of data centers that fit a certain criteria (so not necessarily a *completely* random sample set). I purposefully chose 5 data centers that were in localized regions whose data were present in all databases that record the required data. These data centers had to have been either constructed or expanded between the years of 2015 and 2025. The construction/expansion had to be completed by 2025. Why? To make sure that any effects had time to show up in the numbers. These data centers are: Google New Albany, Meta New Albany, QTS Ashburn, CyrusOne NVA9–NVA11, and Digital Realty T5@Chicago III (Rolling Meadows).
 
 ```{r}
+#| output: false
 # Data processing
 library(readxl)
 library(dplyr)
@@ -37,7 +54,7 @@ eia_url    <- "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?+t=
 cache_file <- "eia_state_prices.csv"
 
 if (file.exists(cache_file)) {
-  prices <- read.csv(cache_file, check.names = FALSE)     # reuse the saved scrape so rendering works offline
+  prices <- read.csv(cache_file, check.names = FALSE)     
 } else {
   page   <- read_html(eia_url)
   tables <- html_table(page, header = FALSE, fill = TRUE)
@@ -45,7 +62,7 @@ if (file.exists(cache_file)) {
   # Find the data table: the one whose first column contains "Ohio"
   raw <- tables[[which(sapply(tables, \(t) any(t[[1]] == "Ohio")))[1]]]
 
-  # Month labels come from the table title, e.g. "by State, September 2026 and 2025"
+  # Month labels come from the table title
   m <- str_match(html_text2(page), "by State, ([A-Za-z]+) ([0-9]{4}) and ([0-9]{4})")
   month_name <- m[2]; year_now <- m[3]; year_prev <- m[4]
 
@@ -145,6 +162,14 @@ for (r in names(region_cols)) {
 tbl
 ```
 
+We are pulling electricity and natural gas data from the U.S. Energy Information Administration (EIA). For water, we are pulling data from local utilities: the City of Columbus Department of Public Utilities for the Google and Meta data centers in New Albany, Loudoun Water for QTS Ashburn and CyrusOne NVA9–NVA11 in Northern Virginia, and the City of Rolling Meadows Utility Billing water rate schedule for Digital Realty / T5@Chicago III.
+
+I used two forms of data: web-scraped data from the EIA, and local files pulled from the EIA and the other local utilities. Because the EIA and the local water utilities report massive Excel files, manual data cleaning in Excel was optimal and required before any further data processing and preparation in R. The result of this pre-R data cleaning is an Excel file with all of the consolidated data from all of the data sources: [EIA and Localized Consolidated Data](EIA_and_Localized_Consolidated_Data.xlsx).
+
+## Electricity
+
+For electricity, the first graph tracks the **year-over-year increase in the average household electric bill (%)** attributable to grid upgrade costs, so we can see whether households are paying more each year as the grid is built out to serve data centers. The second graph, **constrained grid expansion costs ($ billions)**, splits the cost of expanding the grid into the share paid by the data centers themselves and the share shifted onto existing ratepayers, and the pie charts show the same split as a percentage for each data center. Together, these metrics show whether rising bills line up with expansion periods and who ends up paying for the infrastructure.
+
 ```{r}
 # Charting out expansion cost allocation of each data center and their percentages.
 exp_df <- queue |>
@@ -219,28 +244,18 @@ pie_fig
 
 :::
 
-```{r}
-#| label: water-fn
-water_plot <- function(reg) {
-  water |>
-    filter(customer_class == "commercial", region == reg) |>
-    inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
-    filter(year == peak_spike_year) |>
-    pivot_longer(c(baseline_rate_usd_kgal, rate_usd_kgal),
-                 names_to = "schedule", values_to = "rate") |>
-    mutate(schedule = recode(schedule,
-             baseline_rate_usd_kgal = "Old rate ($/kgal)",
-             rate_usd_kgal          = "New rate ($/kgal)")) |>
-    ggplot(aes(reorder(tier_label, tier_order), rate, fill = schedule)) +
-    geom_col(position = "dodge") +
-    facet_wrap(~hub_name) +
-    scale_fill_manual(values = c("Old rate ($/kgal)" = "#9DC3E6",
-                                 "New rate ($/kgal)" = "#1F4E79")) +
-    scale_y_continuous(labels = dollar_format()) +
-    labs(title = paste("Commercial Water Rate by Tier:", reg),
-         x = "Tier (kgal/month)", y = "Rate ($ per kgal)", fill = NULL)
-}
+## Water
+For water, the graph compares the **commercial water rate in dollars per thousand gallons ($/kgal)** under the old and the new rate schedules, across the usage tiers (0 to 10, 10 to 25, 25 to 50, 50 to 100, and over 100 kgal per month). Large customers like data centers fall into the highest usage tiers, so the gap between the old and new rates in those top tiers shows how much the rate structure changed for heavy users. Each region is graphed separately, because each is served by a different utility with its own rate schedule: Columbus for New Albany, Loudoun Water for Northern Virginia, and Rolling Meadows for the Chicago suburbs.
 
+::: {.callout-note title="What are water rate tiers?"}
+Many water utilities charge on a **tiered** schedule. The more water a customer uses in a month, the higher the price per thousand gallons (kgal) becomes for the additional water. In this report, usage is measured in kgal per month and grouped into five tiers: 0 to 10, 10 to 25, 25 to 50, 50 to 100, and over 100.
+
+- **Low tier (0 to 10 kgal/month):** households. Ordinary home use of water generally stays within this lowest tier.
+- **Mid tier (about 10 to 50 kgal/month):** moderate commercial users such as restaurants, small hotels, laundromats, and office buildings.
+- **High tier (50 to over 100 kgal/month):** heavy industrial and commercial users such as manufacturing plants and data centers, which use large amounts of water for cooling.
+:::
+
+```{r}
 #| label: water-data
 water_long <- water |>
   filter(customer_class == "commercial") |>
@@ -291,6 +306,9 @@ Plot.plot({
 })
 ```
 
+## Gas
+For gas, the graph shows the **citygate price in dollars per million BTU (MMBtu)** for each data center's service area, which is the price the local gas utility pays at the point where gas enters its distribution system. We use this price because it is the cost pressure that is eventually passed on to customers, and each line lets us compare how prices moved before, during, and after each data center's construction and expansion. Because gas prices respond to national markets as well, this graph is meant to show whether local price changes line up with data center activity, not to prove that the data centers caused them.
+
 ```{r}
 # Tracking gas prices in the local area of each data center
 library(plotly)
@@ -316,6 +334,8 @@ plot_ly(gas_plot_df,
          hovermode = "closest",
          legend = list(title = list(text = ""), orientation = "h", y = -0.25))
 ```
+
+Unlike electricity and water, there is no centralized database that tracks pipeline upgrade cost allocation. Meaning we can not link these price increases directly to the construction and expansion of these data Centers So while upstream gas consumption remains high within these regions, there is currently no empirical proof that this indirect demand has directly increased residential piped gas bills.
 
 
 ```{r}
@@ -362,7 +382,7 @@ test <- test |>
          pred_lm = predict(lm_fit, test))
 ```
 
-### Model comparison
+### Predictive Modeling Electricity Prices
 
 ```{r}
 #| label: rf-table
@@ -373,8 +393,6 @@ tibble(Model = c("Random forest", "Linear regression"),
                                    mean(abs(test$retail_res_cents_kwh - test$pred_lm)))) |>
   knitr::kable(digits = 2)
 ```
-
-### Actual vs. predicted prices
 
 ```{r}
 #| label: rf-actual-vs-pred
@@ -423,7 +441,7 @@ ggplotly(p, tooltip = "text", height = 560) |>
          margin = list(t = 90))
 ```
 
-## Scraped Data: Current State Electricity Prices (EIA)
+## Where are prices now?
 
 To ground the analysis in current data, we scrape EIA's Electric Power Monthly Table 5.6.A (average retail electricity prices by state and sector) directly from its web page.
 
@@ -473,3 +491,8 @@ res |>
         panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
         legend.position = "top")
 ```
+
+
+## How this compares to prior research
+##Limitations and Future Research
+## Conlusion
