@@ -256,7 +256,7 @@ Many water utilities charge on a **tiered** schedule. The more water a customer 
 :::
 
 ```{r}
-#| label: water-data
+
 water_long <- water |>
   filter(customer_class == "commercial") |>
   inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
@@ -275,6 +275,8 @@ ojs_define(water_data = water_long)
 //| echo: true
 //| code-fold: true
 //| code-summary: "Show code"
+
+# Then using the panel-tabset function/feature I combine the two graphing styles to make a dashboard
 
 data = transpose(water_data)
 regions = [...new Set(data.map(d => d.region))].sort()
@@ -305,6 +307,69 @@ Plot.plot({
   ]
 })
 ```
+
+```{r}
+#| label: water-data
+library(plotly)
+
+water_long <- water |>
+  filter(customer_class == "commercial") |>
+  inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
+  filter(year == peak_spike_year) |>
+  pivot_longer(c(baseline_rate_usd_kgal, rate_usd_kgal),
+               names_to = "schedule", values_to = "rate") |>
+  mutate(schedule = recode(schedule,
+           baseline_rate_usd_kgal = "Old rate",
+           rate_usd_kgal          = "New rate"),
+         schedule = factor(schedule, levels = c("Old rate", "New rate"))) |>
+  select(region, hub_name, tier_label, tier_order, schedule, rate)
+
+water_plot <- function(reg) {
+  p <- water_long |>
+    filter(region == reg) |>
+    mutate(tip = sprintf("%s<br>%s<br>Tier: %s kgal/month<br>$%.2f per kgal",
+                         hub_name, schedule, tier_label, rate)) |>
+    ggplot(aes(reorder(tier_label, tier_order), rate, fill = schedule, text = tip)) +
+    geom_col(position = "dodge", colour = "grey35", linewidth = 0.3) +
+    facet_wrap(~hub_name, ncol = 2, labeller = label_wrap_gen(24)) +
+    scale_fill_manual(values = c("Old rate" = "#9DC3E6", "New rate" = "#1F4E79")) +
+    scale_y_continuous(labels = scales::dollar_format()) +
+    labs(x = "Tier (kgal/month)", y = "Rate ($ per kgal)", fill = NULL) +
+    theme_minimal(base_size = 12) +
+    theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+          panel.spacing.x = unit(1.5, "lines"),
+          strip.text = element_text(face = "bold"))
+
+  ggplotly(p, tooltip = "text", height = 420) |>
+    layout(legend = list(orientation = "h", x = 0, y = -0.2),
+           margin = list(b = 90))
+}
+```
+
+::: {.panel-tabset}
+
+## Central Ohio
+
+```{r}
+#| label: water-ohio
+water_plot("Central Ohio")
+```
+
+## Northern Virginia
+
+```{r}
+#| label: water-va
+water_plot("Northern Virginia")
+```
+
+## Chicago Suburbs
+
+```{r}
+#| label: water-il
+water_plot("Chicago Suburbs")
+```
+
+:::
 
 ## Gas
 For gas, the graph shows the **citygate price in dollars per million BTU (MMBtu)** for each data center's service area, which is the price the local gas utility pays at the point where gas enters its distribution system. We use this price because it is the cost pressure that is eventually passed on to customers, and each line lets us compare how prices moved before, during, and after each data center's construction and expansion. Because gas prices respond to national markets as well, this graph is meant to show whether local price changes line up with data center activity, not to prove that the data centers caused them.
