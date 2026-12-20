@@ -33,7 +33,7 @@ One of the most fundamentally important concepts in economics relevant to this o
 
 ## Data and Methodology
 
-To observe the effects data centers have on local prices, we have to gather a reasonable sample size of data centers that fit a certain criteria (so not necessarily a *completely* random sample set). I purposefully chose 5 data centers that were in localized regions whose data were present in all databases that record the required data. These data centers had to have been either constructed or expanded between the years of 2015 and 2025. The construction/expansion had to be completed by 2025. Why? To make sure that any effects had time to show up in the numbers. These data centers are: Google New Albany, Meta New Albany, QTS Ashburn, CyrusOne NVA9–NVA11, and Digital Realty T5@Chicago III (Rolling Meadows).
+To observe the effects data centers have on local prices, we have to gather a reasonable sample size of data centers that fit a certain criteria (so not necessarily a *completely* random sample set). I purposefully chose 5 data centers that were in localized regions whose data were present in all databases that record the required data. These data centers had to have been either constructed or expanded between the years of 2015 and 2025. The construction/expansion had to be completed by 2025. Why? To make sure that any effects had time to show up in the numbers. These data centers are: Google New Albany, Meta New Albany, QTS Ashburn, CyrusOne NVA9–NVA11, and Digital Realty T5@Chicago III (Rolling Meadows).In the case where 2 data center are in the same region, we were able to separate the affects each center had by filtering for zip code on excel.
 
 ```{r}
 #| output: false
@@ -166,9 +166,11 @@ We are pulling electricity and natural gas data from the U.S. Energy Information
 
 I used two forms of data: web-scraped data from the EIA, and local files pulled from the EIA and the other local utilities. Because the EIA and the local water utilities report massive Excel files, manual data cleaning in Excel was optimal and required before any further data processing and preparation in R. The result of this pre-R data cleaning is an Excel file with all of the consolidated data from all of the data sources: [EIA and Localized Consolidated Data](EIA_and_Localized_Consolidated_Data.xlsx).
 
+How do we connect rising prices to the data centers, you might ask? A large new facility sometimes needs more capacity than the local utility system was built to supply, whether that means new substations and transmission lines for electricity, larger pipelines for natural gas, or bigger mains and treatment capacity for water. Utilities recover these costs through the rates they charge, so any share that the data center does not pay directly is spread across existing customers and can show up in their bills. We therefore compare each data center's construction and expansion years with price changes in its service area for electricity, gas, and water. We then look at the costs allocated to ratepayers during this time period and compare them to the price changes to make a direct connection between grid upgrade costs and rising prices.
+
 ## Electricity
 
-For electricity, the first graph tracks the **year-over-year increase in the average household electric bill (%)** attributable to grid upgrade costs, so we can see whether households are paying more each year as the grid is built out to serve data centers. The second graph, **constrained grid expansion costs ($ billions)**, splits the cost of expanding the grid into the share paid by the data centers themselves and the share shifted onto existing ratepayers, and the pie charts show the same split as a percentage for each data center. Together, these metrics show whether rising bills line up with expansion periods and who ends up paying for the infrastructure.
+For electricity, we look at the **grid expansion cost in billions of dollars ($B)**, which is the cost of upgrading the power grid to serve each data center. We split that cost into the **amount paid by the data center** and the **amount shifted onto existing ratepayers**, both in $B. We also calculate each as a **percentage of the total cost**, so we can compare how the burden is shared across the five data centers.
 
 ```{r}
 # Charting out expansion cost allocation of each data center and their percentages.
@@ -244,6 +246,8 @@ pie_fig
 
 :::
 
+Across all five hubs, ratepayers absorb 62.1% of constrained grid expansion costs (\$5.12 billion shifted to ratepayers versus \$3.12 billion paid by data centers). The sharpest pressure sits in Northern Virginia, where QTS Ashburn (\$1.51 billion shifted vs. \$0.79 billion paid) and CyrusOne NVA9–NVA11 (\$1.44 billion shifted vs. \$0.79 billion paid) anchor the biggest regional shifts, pushing the cost of local power limits onto everyday customers across the service area. Even where totals are smaller or operator contributions are higher—as in New Albany and Rolling Meadows—the same asymmetry holds. Taken together, these charts show that buildout-era electricity infrastructure costs rarely stay contained within campus boundaries, leaving regular households and small businesses to shoulder most of the bill.
+
 ## Water
 For water, the graph compares the **commercial water rate in dollars per thousand gallons ($/kgal)** under the old and the new rate schedules, across the usage tiers (0 to 10, 10 to 25, 25 to 50, 50 to 100, and over 100 kgal per month). Large customers like data centers fall into the highest usage tiers, so the gap between the old and new rates in those top tiers shows how much the rate structure changed for heavy users. Each region is graphed separately, because each is served by a different utility with its own rate schedule: Columbus for New Albany, Loudoun Water for Northern Virginia, and Rolling Meadows for the Chicago suburbs.
 
@@ -256,62 +260,7 @@ Many water utilities charge on a **tiered** schedule. The more water a customer 
 :::
 
 ```{r}
-
-water_long <- water |>
-  filter(customer_class == "commercial") |>
-  inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
-  filter(year == peak_spike_year) |>
-  pivot_longer(c(baseline_rate_usd_kgal, rate_usd_kgal),
-               names_to = "schedule", values_to = "rate") |>
-  mutate(schedule = recode(schedule,
-           baseline_rate_usd_kgal = "Old rate",
-           rate_usd_kgal          = "New rate")) |>
-  select(region, hub_name, tier_label, tier_order, schedule, rate)
-
-ojs_define(water_data = water_long)
-```
-
-```{ojs}
-//| echo: true
-//| code-fold: true
-//| code-summary: "Show code"
-
-# Then using the panel-tabset function/feature I combine the two graphing styles to make a dashboard
-
-data = transpose(water_data)
-regions = [...new Set(data.map(d => d.region))].sort()
-tiers = ["0-10", "10-25", "25-50", "50-100", "Over 100"]
-
-viewof region = Inputs.select(regions, {label: "Region"})
-
-filtered = data.filter(d => d.region === region)
-nHubs = new Set(filtered.map(d => d.hub_name)).size
-
-Plot.plot({
-  title: `Commercial Water Rate by Tier: ${region}`,
-  width: 800,
-  height: 240 * nHubs + 90,
-  marginBottom: 50,
-  marginLeft: 70,
-  fx: {domain: tiers, label: "Tier (kgal/month)"},
-  x: {axis: null, domain: ["Old rate", "New rate"]},
-  y: {label: "Rate ($ per kgal)", tickFormat: "$.2f", grid: true},
-  color: {legend: true, domain: ["Old rate", "New rate"], range: ["#9DC3E6", "#1F4E79"]},
-  marks: [
-    Plot.barY(filtered, {
-      fx: "tier_label", x: "schedule", y: "rate", fill: "schedule",
-      fy: "hub_name",
-      tip: true
-    }),
-    Plot.ruleY([0])
-  ]
-})
-```
-
-```{r}
-#| label: water-data
-library(plotly)
-
+# Creating multiple water charts seperating the data by region, tracking the tiers and their old rates and new rates.
 water_long <- water |>
   filter(customer_class == "commercial") |>
   inner_join(select(hubs, hub_name, peak_spike_year), by = "hub_name") |>
@@ -344,6 +293,8 @@ water_plot <- function(reg) {
     layout(legend = list(orientation = "h", x = 0, y = -0.2),
            margin = list(b = 90))
 }
+
+# Next we use the panel-tabset feature to create interactivity in these graphs
 ```
 
 ::: {.panel-tabset}
@@ -371,34 +322,38 @@ water_plot("Chicago Suburbs")
 
 :::
 
+The updated commercial water schedules leave lower usage tiers relatively flat while steeply raising the top tiers where data centers operate. In the Chicago Suburbs (T5@Chicago III in Rolling Meadows) and Central Ohio (Google and Meta New Albany), the base 0–10 kgal/month rate barely shifts, going from \$4.56 to \$4.87/kgal for Google and from \$4.32 to \$4.60/kgal for T5@Chicago III. Mid-tier rates rise more noticeably, including Meta's 25–50 kgal/month tier jumping from \$6.09 to \$8.10/kgal (a 33.0% increase), and the Over 100 kgal/month tier nearly doubles in both markets. Northern Virginia (CyrusOne NVA9–NVA11 and QTS Ashburn) sees the steepest surge overall, with the top tier climbing from \$8.14 to \$17.17/kgal under the new schedule. While tiered pricing cushions smaller everyday accounts, water-reliant small businesses still face heavy pressure from infrastructure upgrade allocations tied to data center growth.
+
 ## Gas
-For gas, the graph shows the **citygate price in dollars per million BTU (MMBtu)** for each data center's service area, which is the price the local gas utility pays at the point where gas enters its distribution system. We use this price because it is the cost pressure that is eventually passed on to customers, and each line lets us compare how prices moved before, during, and after each data center's construction and expansion. Because gas prices respond to national markets as well, this graph is meant to show whether local price changes line up with data center activity, not to prove that the data centers caused them.
+For gas, we are looking at the **citygate price in dollars per million BTU (MMBtu)** for each data center's service area, which is the price the local gas utility pays at the point where gas enters its distribution system. We use this price because it is the cost pressure that is eventually passed on to customers, and each line lets us compare how prices moved before, during, and after each data center's construction and expansion. Because gas prices respond to national markets as well, this graph is meant to show whether local price changes line up with data center activity, not to prove that the data centers caused them.
 
 ```{r}
-# Tracking gas prices in the local area of each data center
-library(plotly)
+# Tracking gas prices in the local area of each region
+region_cols <- c("Central Ohio"      = "#1F4E79",
+                 "Northern Virginia" = "#C0504D",
+                 "Chicago Suburbs"   = "#2E7D32")
 
-hub_cols <- c("Google New Albany" = "#4285F4",
-              "Meta New Albany" = "#7B3FA0",
-              "QTS Ashburn" = "#C0504D",
-              "CyrusOne NVA9-NVA11" = "#F28E2B",
-              "Digital Realty T5@Chicago III (Rolling Meadows)" = "#59A14F")
+gas_region_df <- gas |>
+  filter(period != "2026-YTD") |>
+  left_join(select(hubs, hub_name, hub_region = region),
+            by = c("region_or_hub" = "hub_name")) |>
+  group_by(hub_region, year_num) |>
+  summarise(citygate_usd_mmbtu = mean(citygate_usd_mmbtu), .groups = "drop")
 
-gas_plot_df <- gas |>
-  filter(period != "2026-YTD")
-
-plot_ly(gas_plot_df,
+plot_ly(gas_region_df,
         x = ~year_num, y = ~citygate_usd_mmbtu,
-        color = ~region_or_hub, colors = hub_cols,
+        color = ~hub_region, colors = region_cols,
         type = "scatter", mode = "lines+markers",
         line = list(width = 2.5), marker = list(size = 7),
-        hovertemplate = "<b>%{fullData.name}</b><br>Year: %{x}<br>Price: $%{y:.2f} per MMBtu<extra></extra>") |>
-  layout(title = list(text = "<b>Citygate Natural Gas Price by Data Center</b>", x = 0),
+        hovertemplate = "<b>%{fullData.name}</b><br>Year: %{x}<br>Avg. price: $%{y:.2f} per MMBtu<extra></extra>") |>
+  layout(title = list(text = "<b>Citygate Natural Gas Price by Region</b>", x = 0),
          xaxis = list(title = "Year", dtick = 1),
          yaxis = list(title = "$ per MMBtu", tickprefix = "$"),
          hovermode = "closest",
          legend = list(title = list(text = ""), orientation = "h", y = -0.25))
 ```
+
+Natural gas prices grew at a steady yearly rate (CAGR) of roughly 7% to 9% at every data center, with CyrusOne NVA9–NVA11 highest at 8.8% and Google New Albany lowest at 7.1%. QTS Ashburn (8.3%) and Meta New Albany (7.9%) fall in the upper middle, and Digital Realty T5@Chicago III (7.6%) sits just above Google. But when you look at the years each data center was constructed, a notable steap increase is seen 
 
 Unlike electricity and water, there is no centralized database that tracks pipeline upgrade cost allocation. Meaning we can not link these price increases directly to the construction and expansion of these data Centers So while upstream gas consumption remains high within these regions, there is currently no empirical proof that this indirect demand has directly increased residential piped gas bills.
 
@@ -508,7 +463,7 @@ ggplotly(p, tooltip = "text", height = 560) |>
 
 ## Where are prices now?
 
-To ground the analysis in current data, we scrape EIA's Electric Power Monthly Table 5.6.A (average retail electricity prices by state and sector) directly from its web page.
+The data we used ends at 2025, but what are local ratepayers paying now in 2026? Here we pulled 
 
 ```{r}
 #| label: scrape-prep
@@ -518,7 +473,7 @@ res <- prices |>
   filter(sector == "Residential", area %in% focus, !is.na(cents_kwh)) |>
   mutate(area = factor(area, levels = focus))
 
-periods <- res |> distinct(when, period) |> arrange(desc(when))   # "prev" then "now"
+periods <- res |> distinct(when, period) |> arrange(desc(when))   
 now_label  <- periods$period[periods$when == "now"]
 prev_label <- periods$period[periods$when == "prev"]
 
@@ -538,9 +493,6 @@ res_wide |>
 ```
 
 ```{r}
-#| label: scrape-plot
-library(ggplot2)
-
 res |>
   mutate(period = factor(period, levels = c(prev_label, now_label))) |>
   ggplot(aes(area, cents_kwh, fill = period)) +
@@ -559,5 +511,22 @@ res |>
 
 
 ## How this compares to prior research
+
 ##Limitations and Future Research
+
 ## Conlusion
+```{r}
+library(readxl); library(dplyr)
+
+f   <- "C:/Users/Berna/OneDrive/Documents/STA9750-2026-FALL/datacenter_utility_impacts.xlsx"
+gas <- read_excel(f, "natural_gas_panel")
+gas |>
+  filter(period != "2026-YTD") |>
+  arrange(region_or_hub, year_num) |>
+  group_by(region_or_hub) |>
+  mutate(yoy = (citygate_usd_mmbtu / lag(citygate_usd_mmbtu) - 1) * 100) |>
+  summarise(`Avg. yearly increase (%)` = mean(yoy, na.rm = TRUE),
+            `CAGR (%)` = ((last(citygate_usd_mmbtu) / first(citygate_usd_mmbtu))^(1 / (n() - 1)) - 1) * 100) |>
+  rename(`Data center` = region_or_hub) |>
+  knitr::kable(digits = 1)
+```
