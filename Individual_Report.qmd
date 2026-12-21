@@ -358,7 +358,18 @@ From 2015 to 2025, citygate natural gas prices grew at a compound annual rate (C
 
 However, unlike electricity and water, there is no centralized database tracking pipeline upgrade cost allocation, making it impossible to tie these increases directly to data center construction and expansion. So, while upstream gas demand remains high in these regions, there is currently no direct proof that this indirect consumption has raised residential piped gas bills.
 
-### Predictive Modeling Electricity Prices
+## Predictive Modeling Electricity Prices
+Could we have predicted these power price hikes using historical data? In this section, we build two models to predict the residential electricity price (in cents per kWh) at each of the five data centers: a random forest and a linear regression, which serves as a simple baseline. Both use the same inputs: the data center's build phase, the PJM capacity price, the wholesale electricity price, the data center's share of residential load, and the year. We train them on 2015 to 2022 and test them on 2023 to 2025, so each model is judged on years it never saw, and we measure its error with RMSE and MAE. We do this to find out whether electricity prices can be predicted from factors tied to data center activity, and whether the more flexible random forest predicts better than the simple linear model. The comparison table and the actual vs. predicted chart show which model is more accurate.
+
+::: {.callout-note title="Equations used in the two models"}
+**Random forest.** The prediction is the average of the predictions of $B$ separate decision trees $T_b$ (here $B = 500$), each trained on a random sample of the data:
+
+$$\hat{y}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)$$
+
+**Linear regression.** The price is modeled as a weighted sum of the inputs, where each $\beta$ is a weight the model estimates from the training data, $\gamma_{\text{phase}(i)}$ is the effect of the data center's build phase, and $\varepsilon_i$ is the unexplained error:
+
+$$\text{price}_i = \beta_0 + \beta_1\,\text{year}_i + \beta_2\,\text{PJM}_i + \beta_3\,\text{wholesale}_i + \beta_4\,\text{DC share}_i + \gamma_{\text{phase}(i)} + \varepsilon_i$$
+:::
 
 ```{r}
 # Preparing the modeling dataset (5 data centers x 2015-2025)
@@ -456,19 +467,22 @@ ggplotly(p, tooltip = "text", height = 560) |>
          margin = list(t = 90))
 ```
 
-## Where are prices now?
+The models reveal a sharp disconnect between historical trends and the reality of rapid data center expansions. Across three of the five hubs—Digital Realty, Meta New Albany, and Google New Albany—actual electricity prices experienced steep surges that both models significantly under-predicted. Because these sudden hikes were driven by the event-specific demands of data center build outs, neither model could project the true magnitude of the upward trend from historical data.
 
-The data we used ends at 2025, but what are local ratepayers paying now in 2026? Here we pulled 
+Between the two approaches, linear regression proved far more capable of capturing rising momentum than the random forest. While the random forest plateaued, the linear regression closely followed the real-world trajectories, nearly matching actual 2025 prices for CyrusOne and QTS. Even in hubs like Digital Realty and Google New Albany, where linear regression under-predicted the steepest surges, it still provided a much more accurate picture of the market than the tree-based model.
+
+## Where are prices now?
+The data we used ends at 2025, but what are local ratepayers paying now in 2026? Here we pulled EIA's Table 5.6.A, which reports the average residential electricity price by state. We kept Ohio, Virginia, and Illinois, the three states where our data centers are located, along with the U.S. total as a benchmark. The chart compare the latest available month with the same month a year earlier, so we can see how much prices have changed in the most recent year. These are state averages that include all delivered costs, so they show the general direction of prices, not the exact rates of any one utility.
 
 ```{r}
-# Keep only the residential prices for Ohio, Virginia, Illinois, and the U.S. total, and figure out the latest month and the same month a year earlier 
+# Keep only the residential prices for Ohio, Virginia, Illinois, and the U.S. total, and figure out the latest month and the same month a year earlier
 focus <- c("Ohio", "Virginia", "Illinois", "U.S. Total")
 
 res <- prices |>
   filter(sector == "Residential", area %in% focus, !is.na(cents_kwh)) |>
   mutate(area = factor(area, levels = focus))
 
-periods <- res |> distinct(when, period) |> arrange(desc(when))   
+periods <- res |> distinct(when, period) |> arrange(desc(when))
 now_label  <- periods$period[periods$when == "now"]
 prev_label <- periods$period[periods$when == "prev"]
 
@@ -477,18 +491,14 @@ res_wide <- res |>
   pivot_wider(names_from = when, values_from = cents_kwh) |>
   mutate(change    = now - prev,
          pct_change = (now / prev - 1) * 100)
-
-# Create the table
-res_wide |>
-  select(State = area,
-         !!prev_label := prev, !!now_label := now,
-         `Change (cents)` = change, `Change (%)` = pct_change) |>
-  knitr::kable(digits = 2,
-               caption = "Average residential electricity price (cents per kWh), scraped from EIA Table 5.6.A")
 ```
 
+::: {.panel-tabset}
+
+## Chart
+
 ```{r}
-# Plot the latest month against the same month a year earlier for each state and the U.S. total.
+# Plot the latest month against the same month a year earlier for each state and the U.S. total
 res |>
   mutate(period = factor(period, levels = c(prev_label, now_label))) |>
   ggplot(aes(area, cents_kwh, fill = period)) +
@@ -505,9 +515,26 @@ res |>
         legend.position = "top")
 ```
 
+## Table
+
+```{r}
+# Create the table
+res_wide |>
+  select(State = area,
+         !!prev_label := prev, !!now_label := now,
+         `Change (cents)` = change, `Change (%)` = pct_change) |>
+  knitr::kable(digits = 2,
+               caption = "Average residential electricity price (cents per kWh), scraped from EIA Table 5.6.A")
+```
+
+:::
+
+Over the twelve-month span from September 2025 to September 2026, residential electricity prices rose far faster in Ohio and Virginia than in the rest of the country. The U.S. average ticked up by just 0.12 cents per kWh (0.66%), moving from 18.05 to 18.17 cents per kWh, and Illinois tracked that baseline closely with a 0.13 cent increase (0.68%) from 19.01 to 19.14 cents per kWh. By contrast, Ohio jumped 1.56 cents per kWh (8.90%) from 17.53 to 19.09 cents per kWh, while Virginia climbed 1.13 cents per kWh (6.80%) from 16.61 to 17.74 cents per kWh. That divergence makes it clear that upward pressure on residential power bills persisted well into 2026 in the two hubs with the heaviest data center expansion.
 
 ## How this compares to prior research
 
-##Limitations and Future Research
+Our findings align with recent academic and journalistic work on data center cost shifting while taking a more direct look at historical utility data. A peer-reviewed study in *Nature Energy*, [Data centres asymmetrically exacerbate energy burdens through wholesale price increases and regressive grid cost shifting](https://www.nature.com/articles/s41560-026-02163-x), analyzed energy demand and infrastructure projects across four major U.S. power grids from 2020 to 2025 and found that data centers paid only 38% of the infrastructure costs linked to their growth, with the rest shifted onto households. Bloomberg's data investigation, [AI Data Centers Are Sending Power Bills Soaring](https://www.bloomberg.com/graphics/2025-ai-data-centers-electricity-prices/), analyzed wholesale electricity prices at about 25,000 grid locations and found increases of as much as 267% over five years in areas near data centers. Our analysis takes a different route, pairing empirical utility schedules across electricity, water, and gas with held-out predictive testing. Even with these different approaches, all three point to the same core takeaway: rapid data center expansion strains local infrastructure and leaves everyday ratepayers exposed to rising costs.
+
+## Limitations and Future Research
 
 ## Conlusion
