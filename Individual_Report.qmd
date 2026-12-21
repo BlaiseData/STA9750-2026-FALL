@@ -86,7 +86,7 @@ if (file.exists(cache_file)) {
 head(prices)
 
 # I pulled all of the local files that could not be scraped, manually cleaned and consolidated them into one excel with all the information needed for this project.  
-f     <- "datacenter_utility_impacts.xlsx"
+f     <- "_EIA_and_Localized_Consolidated_Data.xlsx"
 hubs  <- read_excel(f, "hub_overview")
 elec  <- read_excel(f, "electricity_panel")
 queue <- read_excel(f, "interconnection_queue")
@@ -536,7 +536,7 @@ Over the twelve-month span from September 2025 to September 2026, residential el
 Our findings align with recent academic and journalistic work on data center cost shifting while taking a more direct look at historical utility data. A peer-reviewed study in *Nature Energy*, [Data centres asymmetrically exacerbate energy burdens through wholesale price increases and regressive grid cost shifting](https://www.nature.com/articles/s41560-026-02163-x), analyzed energy demand and infrastructure projects across four major U.S. power grids from 2020 to 2025 and found that data centers paid only 38% of the infrastructure costs linked to their growth, with the rest shifted onto households. Bloomberg's data investigation, [AI Data Centers Are Sending Power Bills Soaring](https://www.bloomberg.com/graphics/2025-ai-data-centers-electricity-prices/), analyzed wholesale electricity prices at about 25,000 grid locations and found increases of as much as 267% over five years in areas near data centers. Our analysis takes a different route, pairing empirical utility schedules across electricity, water, and gas with held-out predictive testing. Even with these different approaches, all three point to the same core takeaway: rapid data center expansion strains local infrastructure and leaves everyday ratepayers exposed to rising costs.
 
 ## Limitations and Future Research
-Our findings are limited by a small, non-random sample of five hubs, geographic clustering that prevents isolating individual impacts, and missing gas cost-allocation data. Future research should use larger, randomized samples, facility-level spatial data, and state utility commission filings to track pipeline costs directly.
+Our findings are limited by a small, semi-random sample of five hubs, geographic clustering that prevents isolating individual impacts, and missing gas cost-allocation data. Future research should use larger, randomized samples, facility-level spatial data, and state utility commission filings to track pipeline costs directly.
 
-## Conlusion
+## Conclusion
 The evidence from these five hubs indicates that rapid data center expansion places measurable upward pressure on local utility costs, particularly for electricity and water. Everyday ratepayers absorb 62.1% of constrained grid expansion costs ($5.12 billion) and face sharper electricity price surges into 2026 in major buildout states like Ohio (8.90%) and Virginia (6.80%) than the national average (0.66%). While tiered water pricing shields typical households, steep hikes in the highest usage tiers place added strain on commercial users. And missing cost-allocation records prevent tying natural gas increases directly to data centers. As AI infrastructure keeps expanding, current utility pricing leaves local ratepayers absorbing costs that historical prediction models fail to foresee.
